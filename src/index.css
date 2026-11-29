@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy-deep: #0f1435;
+  --color-navy-primary: #191f4c;
+  --color-slate-blue: #2a4c6a;
+  --color-ocean-blue: #367da7;
+  --color-sky-blue: #5b95b5;
+  --color-soft-blush: #ded2d6;
+  --color-crimson: #b0214f;
+  --color-aqua: #42d1e5;
+  --color-muted-gold: #b7a762;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #12173b;
+    color: #ded2d6;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(66, 209, 229, 0.35) rgba(15, 20, 53, 0.55);
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background: radial-gradient(circle at 18% 12%, #233b66 0%, #191f4c 42%, #111638 100%);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(15, 20, 53, 0.72);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(66, 209, 229, 0.45), rgba(54, 125, 167, 0.55));
+    border-radius: 9999px;
+    border: 2px solid rgba(15, 20, 53, 0.72);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(66, 209, 229, 0.75), rgba(91, 149, 181, 0.8));
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: rgba(15, 20, 53, 0.72);
+  }
+}
+
+/* Navy Aqua Glassmorphism Surfaces */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(42, 76, 106, 0.34) 0%,
+    rgba(25, 31, 76, 0.56) 55%,
+    rgba(19, 25, 62, 0.68) 100%
+  );
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(91, 149, 181, 0.24);
+  box-shadow:
+    0 20px 48px -18px rgba(7, 10, 28, 0.72),
+    inset 0 1px 0 0 rgba(222, 210, 214, 0.14);
+}
+
+.glass-tile {
+  background: linear-gradient(
+    155deg,
+    rgba(54, 125, 167, 0.18) 0%,
+    rgba(25, 31, 76, 0.52) 100%
+  );
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  border: 1px solid rgba(91, 149, 181, 0.22);
+  box-shadow:
+    0 12px 30px -14px rgba(7, 10, 28, 0.6),
+    inset 0 1px 0 0 rgba(222, 210, 214, 0.1);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(66, 209, 229, 0.45);
+  box-shadow:
+    0 18px 36px -14px rgba(7, 10, 28, 0.72),
+    0 0 24px -8px rgba(66, 209, 229, 0.2),
+    inset 0 1px 0 0 rgba(222, 210, 214, 0.18);
+}
+
+.glass-tile:active {
+  transform: scale(0.985);
+}
+
+.glass-featured {
+  background: linear-gradient(
+    135deg,
+    rgba(54, 125, 167, 0.32) 0%,
+    rgba(42, 76, 106, 0.36) 45%,
+    rgba(25, 31, 76, 0.68) 100%
+  );
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(66, 209, 229, 0.34);
+  box-shadow:
+    0 22px 46px -16px rgba(6, 9, 26, 0.78),
+    0 0 34px -14px rgba(66, 209, 229, 0.22),
+    inset 0 1px 0 0 rgba(222, 210, 214, 0.2);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-featured:hover {
+  transform: translateY(-2px);
+  border-color: rgba(66, 209, 229, 0.62);
+  box-shadow:
+    0 26px 52px -16px rgba(6, 9, 26, 0.85),
+    0 0 42px -10px rgba(66, 209, 229, 0.3),
+    inset 0 1px 0 0 rgba(222, 210, 214, 0.26);
+}
+
+.glass-featured:active {
+  transform: scale(0.988);
+}
+
+@keyframes gentle-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: gentle-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.delay-1 {
+  animation-delay: 50ms;
+}
+
+.delay-2 {
+  animation-delay: 100ms;
+}
+
+.delay-3 {
+  animation-delay: 150ms;
+}
+
+.delay-4 {
+  animation-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .glass-tile,
+  .glass-featured,
+  * {
+    transition-duration: 0.01ms !important;
+  }
+
+  .glass-tile:hover,
+  .glass-featured:hover,
+  .glass-tile:active,
+  .glass-featured:active {
+    transform: none !important;
+  }
+}

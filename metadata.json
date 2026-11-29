@@ -1,0 +1,6 @@
+{
+  "name": "Mikhayl Card",
+  "description": "Personal digital identity hub for Mikhayl — Designer, Dev & Creator. One Identity. Multiple Connections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
