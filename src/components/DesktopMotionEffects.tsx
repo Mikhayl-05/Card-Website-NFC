@@ -16,6 +16,12 @@ export interface TiltSpotlightCardProps {
   magneticStrength?: number;
   as?: 'div' | 'section';
   ariaLabel?: string;
+  disableTilt?: boolean;
+  disableTapScale?: boolean;
+  dataFlipped?: boolean;
+  onClick?: React.MouseEventHandler<HTMLElement>;
+  onPointerEnter?: React.PointerEventHandler<HTMLElement>;
+  onFocusCapture?: React.FocusEventHandler<HTMLElement>;
 }
 
 export const DesktopTiltSpotlightCard = memo(function DesktopTiltSpotlightCard({
@@ -26,6 +32,12 @@ export const DesktopTiltSpotlightCard = memo(function DesktopTiltSpotlightCard({
   magneticStrength = 0,
   as = 'div',
   ariaLabel,
+  disableTilt = false,
+  disableTapScale = false,
+  dataFlipped,
+  onClick,
+  onPointerEnter,
+  onFocusCapture,
 }: TiltSpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0.5);
@@ -45,6 +57,11 @@ export const DesktopTiltSpotlightCard = memo(function DesktopTiltSpotlightCard({
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
+      if (disableTilt) {
+        mouseX.set(0.5);
+        mouseY.set(0.5);
+        return;
+      }
       if (!cardRef.current) return;
       const rect = cardRef.current.getBoundingClientRect();
       const nx = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
@@ -54,10 +71,12 @@ export const DesktopTiltSpotlightCard = memo(function DesktopTiltSpotlightCard({
       spotX.set(nx * 100);
       spotY.set(ny * 100);
     },
-    [mouseX, mouseY, spotX, spotY]
+    [disableTilt, mouseX, mouseY, spotX, spotY]
   );
 
-  const handleMouseEnter = useCallback(() => setIsHovered(true), []);
+  const handleMouseEnter = useCallback(() => {
+    if (!disableTilt) setIsHovered(true);
+  }, [disableTilt]);
 
   const handleMouseLeave = useCallback(() => {
     setIsHovered(false);
@@ -78,27 +97,33 @@ export const DesktopTiltSpotlightCard = memo(function DesktopTiltSpotlightCard({
       <Component
         ref={cardRef}
         aria-label={ariaLabel}
+        data-flipped={dataFlipped === undefined ? undefined : String(dataFlipped)}
+        onClick={onClick}
+        onPointerEnter={onPointerEnter}
+        onFocusCapture={onFocusCapture}
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{
-          rotateX,
-          rotateY,
+          rotateX: disableTilt ? 0 : rotateX,
+          rotateY: disableTilt ? 0 : rotateY,
           x: magneticStrength > 0 ? translateX : 0,
           y: magneticStrength > 0 ? translateY : 0,
           transformStyle: 'preserve-3d',
         }}
-        whileTap={{ scale: 0.988 }}
+        whileTap={disableTapScale ? undefined : { scale: 0.988 }}
         transition={{ type: 'spring', stiffness: 400, damping: 28 }}
         className={`relative ${className}`}
       >
-        <m.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 rounded-[inherit]"
-          style={{ background: spotlightBg }}
-          animate={{ opacity: isHovered ? 1 : 0 }}
-          transition={{ duration: 0.2 }}
-        />
+        {!disableTilt && (
+          <m.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 rounded-[inherit]"
+            style={{ background: spotlightBg }}
+            animate={{ opacity: isHovered ? 1 : 0 }}
+            transition={{ duration: 0.2 }}
+          />
+        )}
         {children}
       </Component>
     </div>

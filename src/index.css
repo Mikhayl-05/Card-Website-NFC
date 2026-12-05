@@ -29,6 +29,26 @@
     min-height: 100dvh;
     overflow-x: hidden;
     background: radial-gradient(circle at 18% 12%, #233b66 0%, #191f4c 42%, #111638 100%);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable='true'],
+  .allow-select {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  img,
+  picture,
+  svg {
+    -webkit-user-drag: none;
+    user-drag: none;
   }
 
   ::-webkit-scrollbar {
@@ -257,12 +277,51 @@ html[data-perf="lite"] .sheen-overlay::after {
   display: none;
 }
 
+/* Navy & Cyan Media Skeleton Shimmer (compositor-only translateX sweep) */
+@keyframes moment-shimmer-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.moment-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #131a40 0%, #191f4c 52%, #0e1333 100%);
+}
+
+.moment-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(66, 209, 229, 0.14) 48%,
+    rgba(91, 149, 181, 0.2) 52%,
+    transparent 80%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: moment-shimmer-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.moment-skeleton-static::after {
+  animation: none;
+  transform: none;
+  background: radial-gradient(circle at 50% 42%, rgba(66, 209, 229, 0.12), transparent 68%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .sheen-overlay:hover::after {
+  .sheen-overlay:hover::after,
+  .moment-skeleton::after {
     animation: none !important;
   }
 

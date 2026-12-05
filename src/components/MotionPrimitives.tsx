@@ -26,21 +26,53 @@ interface TiltSpotlightCardProps {
   magneticStrength?: number;
   as?: 'div' | 'section';
   ariaLabel?: string;
+  disableTilt?: boolean;
+  disableTapScale?: boolean;
+  dataFlipped?: boolean;
+  onClick?: React.MouseEventHandler<HTMLElement>;
+  onPointerEnter?: React.PointerEventHandler<HTMLElement>;
+  onFocusCapture?: React.FocusEventHandler<HTMLElement>;
 }
 
 export const TiltSpotlightCard = memo(function TiltSpotlightCard(
   props: TiltSpotlightCardProps
 ) {
   const { mode, isFinePointer, prefersReduced } = usePerformanceMode();
-  const { children, className = '', as = 'div', ariaLabel } = props;
+  const {
+    children,
+    className = '',
+    as = 'div',
+    ariaLabel,
+    disableTapScale = false,
+    dataFlipped,
+    onClick,
+    onPointerEnter,
+    onFocusCapture,
+  } = props;
+
+  const dataFlippedAttr = dataFlipped === undefined ? undefined : String(dataFlipped);
 
   const fallbackTag =
     as === 'section' ? (
-      <section aria-label={ariaLabel} className={`relative h-full ${className}`}>
+      <section
+        aria-label={ariaLabel}
+        data-flipped={dataFlippedAttr}
+        onClick={onClick}
+        onPointerEnter={onPointerEnter}
+        onFocusCapture={onFocusCapture}
+        className={`relative h-full ${className}`}
+      >
         {children}
       </section>
     ) : (
-      <div aria-label={ariaLabel} className={`relative h-full ${className}`}>
+      <div
+        aria-label={ariaLabel}
+        data-flipped={dataFlippedAttr}
+        onClick={onClick}
+        onPointerEnter={onPointerEnter}
+        onFocusCapture={onFocusCapture}
+        className={`relative h-full ${className}`}
+      >
         {children}
       </div>
     );
@@ -53,7 +85,7 @@ export const TiltSpotlightCard = memo(function TiltSpotlightCard(
     );
   }
 
-  if (mode === 'lite' || prefersReduced) {
+  if (mode === 'lite' || prefersReduced || disableTapScale) {
     return fallbackTag;
   }
 
@@ -61,6 +93,10 @@ export const TiltSpotlightCard = memo(function TiltSpotlightCard(
   return (
     <MotionTag
       aria-label={ariaLabel}
+      data-flipped={dataFlippedAttr}
+      onClick={onClick}
+      onPointerEnter={onPointerEnter}
+      onFocusCapture={onFocusCapture}
       whileTap={{ scale: 0.986 }}
       transition={{ duration: 0.14 }}
       className={`relative h-full ${className}`}

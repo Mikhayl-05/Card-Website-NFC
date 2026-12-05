@@ -84,6 +84,7 @@ const StaticBackdropShell = memo(function StaticBackdropShell() {
             alt=""
             width={768}
             height={429}
+            draggable={false}
             className="h-full w-full object-cover opacity-22"
             loading="eager"
             decoding="async"

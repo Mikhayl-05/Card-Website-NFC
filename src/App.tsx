@@ -86,6 +86,7 @@ export default function App() {
                 <div className="lg:col-span-5">
                   <ProfileIdentityCard
                     profile={PROFILE_CONFIG}
+                    language={language}
                     t={t.identity}
                     onOpenQr={handleOpenQr}
                   />

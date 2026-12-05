@@ -97,6 +97,7 @@ const DesktopBackdropLayers = memo(function DesktopBackdropLayers() {
             alt=""
             width={1376}
             height={768}
+            draggable={false}
             className="h-full w-full object-cover opacity-30 mix-blend-screen"
             loading="eager"
             decoding="async"

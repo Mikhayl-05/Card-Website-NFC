@@ -39,6 +39,15 @@ export interface Translations {
     avatarAria: string;
     qrHint: string;
     shortBio: string;
+    momentsHeading: string;
+    momentsGalleryAria: string;
+    swipeHint: string;
+    playVideoAria: string;
+    pauseVideoAria: string;
+    videoLoadingLabel: string;
+    mediaErrorTitle: string;
+    mediaErrorSubtitle: string;
+    emptyGallery: string;
   };
   featured: {
     badge: string;
@@ -96,6 +105,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       qrHint: 'QR Profil',
       shortBio:
         'Ruang digital untuk mengenal saya lebih dekat, menjelajahi karya, dan menemukan berbagai cara untuk terhubung.\n\nKalau sudah sampai sini, sekalian kenalan, yuk! Siapa tahu kita bisa jadi teman. 👋',
+      momentsHeading: 'PERSONAL MOMENTS',
+      momentsGalleryAria: 'Galeri foto dan video Personal Moments',
+      swipeHint: 'Geser kiri / kanan',
+      playVideoAria: 'Putar video',
+      pauseVideoAria: 'Jeda video',
+      videoLoadingLabel: 'Memuat video...',
+      mediaErrorTitle: 'Media gagal dimuat',
+      mediaErrorSubtitle: 'Berkas tidak tersedia atau bermasalah.',
+      emptyGallery: 'Belum ada momen yang ditambahkan.',
     },
     featured: {
       badge: 'Destinasi Unggulan',
@@ -151,6 +169,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       qrHint: 'Profile QR',
       shortBio:
         "A digital space to get to know me better, explore my work, and discover different ways to connect.\n\nSince you're already here, why not say hi? Who knows, we might become friends! 👋",
+      momentsHeading: 'PERSONAL MOMENTS',
+      momentsGalleryAria: 'Personal Moments photo and video gallery',
+      swipeHint: 'Swipe left / right',
+      playVideoAria: 'Play video',
+      pauseVideoAria: 'Pause video',
+      videoLoadingLabel: 'Loading video...',
+      mediaErrorTitle: 'Media failed to load',
+      mediaErrorSubtitle: 'This item is unavailable right now.',
+      emptyGallery: 'No moments added yet.',
     },
     featured: {
       badge: 'Featured Destination',

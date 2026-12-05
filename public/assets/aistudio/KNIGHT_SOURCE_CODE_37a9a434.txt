@@ -1,0 +1,1827 @@
+========== characterConfig.ts ==========
+
+import {CharacterStyle, TouchHudConfig, WeaponId} from '../types';
+import {ERYNDOR_CONFIG} from './eryndorConfig';
+import {KNIGHT_CONFIG} from './knightConfig';
+
+export interface WeaponPreset {
+  id: WeaponId;
+  name: string;
+  subtitle: string;
+  skillName: string;
+  skillDesc: string;
+  damageMult: number;
+  swingDurationMult: number;
+  reachBonus: number;
+  staggerMult: number;
+  dashCooldownMult: number;
+  /** Tambahan energi Jurus setiap serangan mengenai Naga (penuh = 100). */
+  skillChargePerHit: number;
+  skillStaminaCost: number;
+  bladeCore: string;
+  bladeMid: string;
+  bladeGlow: string;
+  accentHex: string;
+}
+
+export const WEAPON_CONFIGS: Record<WeaponId, WeaponPreset> = {
+  relic_cyan: {
+    id: 'relic_cyan',
+    name: 'Pedang Pusaka Cyan',
+    subtitle: 'Seimbang · Gelombang Cahaya',
+    skillName: 'Tebasan Gelombang Pusaka',
+    skillDesc: 'Melepaskan dua gelombang tebasan cahaya menembus musuh & memutus segel.',
+    damageMult: 1.0,
+    swingDurationMult: 1.0,
+    reachBonus: 0,
+    staggerMult: 1.0,
+    dashCooldownMult: 1.0,
+    skillChargePerHit: 20,
+    skillStaminaCost: 16,
+    bladeCore: '#f8fafc',
+    bladeMid: '#7dd3fc',
+    bladeGlow: '#38bdf8',
+    accentHex: '#38bdf8',
+  },
+  inferno_cleaver: {
+    id: 'inferno_cleaver',
+    name: 'Golok Api Neraka',
+    subtitle: 'Berat · Penghancur Stagger',
+    skillName: 'Hantaman Magma Membara',
+    skillDesc: 'Menghantam tanah dan memicu dua gelombang lahar penghancur pertahanan Naga.',
+    damageMult: 1.26,
+    swingDurationMult: 1.18,
+    reachBonus: 8,
+    staggerMult: 1.38,
+    dashCooldownMult: 1.12,
+    skillChargePerHit: 25,
+    skillStaminaCost: 22,
+    bladeCore: '#fef9c3',
+    bladeMid: '#fb923c',
+    bladeGlow: '#dc2626',
+    accentHex: '#fb923c',
+  },
+  tempest_edge: {
+    id: 'tempest_edge',
+    name: 'Pedang Kembar Kilat',
+    subtitle: 'Cepat · Lincah & Berantai',
+    skillName: 'Kilatan Badai Pedang',
+    skillDesc: 'Menerjang cepat dengan kebal sesaat sambil menembakkan tiga bilah angin.',
+    damageMult: 0.85,
+    swingDurationMult: 0.76,
+    reachBonus: 4,
+    staggerMult: 0.88,
+    dashCooldownMult: 0.72,
+    skillChargePerHit: 17,
+    skillStaminaCost: 14,
+    bladeCore: '#ecfeff',
+    bladeMid: '#34d399',
+    bladeGlow: '#059669',
+    accentHex: '#34d399',
+  },
+};
+
+export const DEFAULT_TOUCH_HUD_CONFIG: TouchHudConfig = {
+  handedness: 'standard',
+  scale: 'medium',
+  bottomOffset: 24,
+  opacity: 0.96,
+};
+
+export interface CharacterPreset {
+  id: CharacterStyle;
+  name: string;
+  title: string;
+  subtitle: string;
+  accentHex: string;
+}
+
+export interface CharacterBalanceConfig {
+  preset: CharacterPreset;
+  maxHp: number;
+  startingHp: number;
+  maxArmor: number;
+  startingArmor: number;
+  maxSkillCharge: number;
+  maxStamina: number;
+  maxFury: number;
+  overdriveDurationSec: number;
+  spawnX: number;
+  movement: {
+    groundRunSpeed: number;
+    airMoveSpeed: number;
+    crouchSpeed: number;
+    shieldWalkSpeed: number;
+    shieldCrouchSpeed: number;
+    dashSpeed: number;
+    dashCooldownSec: number;
+    dashStaminaCost: number;
+    jumpVelocity: number;
+    doubleJumpVelocity: number;
+  };
+  attackDamage: Record<string, number>;
+  multipliers: {
+    headOrFinisherCrit: number;
+    plungeOnHead: number;
+    wallAmbushPlunge: number;
+    overdrive: number;
+    staggeredBossBonus: number;
+  };
+  parry: {
+    frontWindowSec: number;
+    overheadWindowSec: number;
+    staminaReward: number;
+  };
+}
+
+export {KNIGHT_CONFIG} from './knightConfig';
+export {ERYNDOR_CONFIG} from './eryndorConfig';
+
+export const CHARACTER_CONFIGS: Record<CharacterStyle, CharacterPreset> = {
+  knight: KNIGHT_CONFIG.preset,
+  eryndor: ERYNDOR_CONFIG.preset,
+};
+
+export function getCharacterConfig(style: CharacterStyle): CharacterBalanceConfig {
+  return style === 'eryndor' ? ERYNDOR_CONFIG : KNIGHT_CONFIG;
+}
+
+/**
+ * Konfigurasi default & fallback kompatibilitas.
+ * Untuk mengubah stat per karakter secara terpisah, edit:
+ * - src/game/config/knightConfig.ts (Kesatria Baja)
+ * - src/game/config/eryndorConfig.ts (Eryndor)
+ */
+export const PLAYER_CONFIG = {
+  ...KNIGHT_CONFIG,
+  defaultCharacterStyle: 'knight' as CharacterStyle,
+  defaultWeaponId: 'relic_cyan' as WeaponId,
+} as const;
+
+
+
+========== knightConfig.ts ==========
+
+import {CharacterBalanceConfig} from './characterConfig';
+
+/**
+ * ============================================================================
+ * KONFIGURASI KHUSUS KARAKTER: KESATRIA BAJA (KNIGHT)
+ * ============================================================================
+ * Semua stat ketahanan, kecepatan gerak, damage tebasan pedang, multiplier,
+ * dan jendela parry milik Kesatria Baja diatur terpisah di file ini.
+ */
+export const KNIGHT_CONFIG: CharacterBalanceConfig = {
+  preset: {
+    id: 'knight',
+    name: 'Kesatria Baja',
+    title: 'Pelindung Rimba',
+    subtitle: 'Zirah Baja · Jubah Merah',
+    accentHex: '#94a3b8',
+  },
+  maxHp: 200,
+  startingHp: 200,
+  maxArmor: 180,
+  startingArmor: 180,
+  maxSkillCharge: 100,
+  maxStamina: 100,
+  maxFury: 100,
+  overdriveDurationSec: 3.2,
+  spawnX: 118,
+
+  movement: {
+    groundRunSpeed: 148,
+    airMoveSpeed: 126,
+    crouchSpeed: 48,
+    shieldWalkSpeed: 86,
+    shieldCrouchSpeed: 34,
+    dashSpeed: 335,
+    dashCooldownSec: 0.42,
+    dashStaminaCost: 18,
+    jumpVelocity: -266,
+    doubleJumpVelocity: -245,
+  },
+
+  attackDamage: {
+    slash1: 18,
+    slash2: 22,
+    slash3: 28,
+    slash4: 34,
+    slash5: 38,
+    slash6: 58,
+    air_slash: 26,
+    plunge_slash: 36,
+    crouch_slash: 17,
+    relic_skill: 42,
+  },
+
+  multipliers: {
+    headOrFinisherCrit: 1.35,
+    plungeOnHead: 1.75,
+    wallAmbushPlunge: 2.25,
+    overdrive: 1.2,
+    staggeredBossBonus: 1.4,
+  },
+
+  parry: {
+    frontWindowSec: 0.28,
+    overheadWindowSec: 0.34,
+    staminaReward: 30,
+  },
+};
+
+
+
+========== knightTransform.ts ==========
+
+import {PALETTE} from '../palette';
+
+export const SPRITE_PALETTE: Record<string, string> = {
+  H: PALETTE.hair,
+  B: PALETTE.cloakLight,
+  S: PALETTE.skin,
+  E: PALETTE.swordCyan,
+  A: PALETTE.armorLight,
+  a: PALETTE.armorMid,
+  d: PALETTE.armorDark,
+  r: '#161b22', // Shaded rear leg/arm for authentic run depth
+  R: '#475569', // Shaded rear boot
+  C: PALETTE.cloakLight,
+  c: PALETTE.cloakMid,
+  k: PALETTE.cloakDark,
+  G: PALETTE.swordGold,
+  g: PALETTE.swordHilt,
+  W: PALETTE.swordCore,
+  L: PALETTE.swordCyan,
+  b: PALETTE.swordGlow,
+  Y: '#fbbf24',
+  P: PALETTE.swordGold,
+  p: PALETTE.swordGlow,
+};
+
+export const KNIGHT_SPRITE_PALETTE: Record<string, string> = {
+  H: '#cbd5e1', // Steel greathelm crown
+  B: '#94a3b8', // Steel helmet brow plate
+  S: '#475569', // Iron cheekguard / gauntlets
+  V: '#090d14', // Dark iron T-visor slit
+  E: '#7dd3fc', // Glowing cyan knight eye slit
+  A: '#e2e8f0', // Bright polished steel plate
+  a: '#94a3b8', // Mid steel plate
+  d: '#475569', // Shaded steel greaves / cuisses
+  r: '#1e293b', // Deep shaded rear steel leg/arm
+  R: '#64748b', // Shaded rear steel sabaton
+  m: '#64748b', // Chainmail weave bright ring
+  M: '#1e293b', // Chainmail weave dark link
+  C: '#dc2626', // Crimson knight plume & mantle highlight
+  c: '#991b1b', // Crimson knight surcoat & cape
+  k: '#450a0a', // Deep shadow crimson cape
+  G: '#fde047', // Gilded gold armor trim & rivets
+  g: '#d97706', // Bronze/gold hilt
+  W: PALETTE.swordCore,
+  L: PALETTE.swordCyan,
+  b: PALETTE.swordGlow,
+  Y: '#fbbf24',
+  P: '#fde047', // Gilded knight shield rim
+  p: '#38bdf8', // Radiant relic shield face
+};
+
+// Every frame is 48 cols wide x 24 rows tall (scale=2 -> 96x48px, hero body = 38px tall, feet at bottom row)
+export const SPRITE_ANCHOR_X = 16;
+
+
+
+========== palette.ts ==========
+
+export const CANVAS_W = 480;
+export const CANVAS_H = 270;
+
+export const PALETTE = {
+  // Sky & deep forest atmosphere
+  skyTop: '#060c0f',
+  skyMid: '#0d1b1e',
+  skyGlow: '#1b352f',
+  sunCore: '#fff3b8',
+  sunMid: '#ffd166',
+  sunWarm: '#e89b3c',
+
+  // Ancient forest foliage & bark
+  treeFar: '#0c191a',
+  treeMid: '#132523',
+  treeBarkDark: '#101417',
+  treeBarkMid: '#1f2326',
+  treeBarkLight: '#333432',
+  treeMoss: '#2d4f38',
+  treeMossBright: '#4d7c4a',
+  canopyDark: '#0b1815',
+  canopyMid: '#183226',
+  canopyLit: '#2c5437',
+  canopySunTip: '#638c45',
+
+  // Ground & stones
+  groundDeep: '#090e0d',
+  groundMid: '#141f1b',
+  mossLight: '#3b643d',
+  stoneDark: '#1c2126',
+  stoneMid: '#2e353b',
+  stoneLit: '#4e585f',
+
+  // Mist
+  mistCool: '#8fb5ae',
+  mistWarm: '#e6c88a',
+  mistFire: '#f97316',
+
+  // Swordsman
+  cloakDark: '#4a1118',
+  cloakMid: '#7c1d26',
+  cloakLight: '#b32d38',
+  armorDark: '#1a202c',
+  armorMid: '#334155',
+  armorLight: '#64748b',
+  skin: '#d9a987',
+  hair: '#1e1b24',
+
+  // Relic sword
+  swordCore: '#ffffff',
+  swordCyan: '#7dd3fc',
+  swordGlow: '#38bdf8',
+  swordGold: '#fde047',
+  swordHilt: '#d97706',
+
+  // Hell Dragon
+  dragonShadow: '#0c080c',
+  dragonDark: '#1b1118',
+  dragonScale: '#2d1c24',
+  dragonHighlight: '#472c36',
+  dragonHorn: '#140e12',
+  dragonHornTip: '#5c3c42',
+  magmaCore: '#fff6b3',
+  magmaBright: '#ffb703',
+  magmaOrange: '#fb5607',
+  magmaRed: '#b91c1c',
+  wingMembrane: '#241115',
+  wingVein: '#ea580c',
+} as const;
+
+export function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
+  return Math.max(min, Math.min(max, v));
+}
+
+export function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * clamp(t, 0, 1);
+}
+
+export function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+export function px(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string
+): void {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+/**
+ * Draws a crisp pixel sprite from a compact ASCII character map.
+ */
+export function drawSpriteMap(
+  ctx: CanvasRenderingContext2D,
+  grid: string[],
+  colorMap: Record<string, string>,
+  originX: number,
+  originY: number,
+  scale = 1,
+  flipX = false
+): void {
+  if (!grid || grid.length === 0) return;
+  const ox = Math.round(originX);
+  const oy = Math.round(originY);
+  const rows = grid.length;
+  for (let r = 0; r < rows; r++) {
+    const row = grid[r];
+    const cols = row.length;
+    for (let c = 0; c < cols; c++) {
+      const ch = row[c];
+      if (ch === '.' || ch === ' ') continue;
+      const col = colorMap[ch];
+      if (!col) continue;
+      ctx.fillStyle = col;
+      const drawCol = flipX ? cols - 1 - c : c;
+      ctx.fillRect(ox + drawCol * scale, oy + r * scale, scale, scale);
+    }
+  }
+}
+
+
+
+========== palettes.ts ==========
+
+import {PALETTE} from '../palette';
+
+export const SPRITE_PALETTE: Record<string, string> = {
+  H: PALETTE.hair,
+  B: PALETTE.cloakLight,
+  S: PALETTE.skin,
+  E: PALETTE.swordCyan,
+  A: PALETTE.armorLight,
+  a: PALETTE.armorMid,
+  d: PALETTE.armorDark,
+  r: '#161b22', // Shaded rear leg/arm for authentic run depth
+  R: '#475569', // Shaded rear boot
+  C: PALETTE.cloakLight,
+  c: PALETTE.cloakMid,
+  k: PALETTE.cloakDark,
+  G: PALETTE.swordGold,
+  g: PALETTE.swordHilt,
+  W: PALETTE.swordCore,
+  L: PALETTE.swordCyan,
+  b: PALETTE.swordGlow,
+  Y: '#fbbf24',
+  P: PALETTE.swordGold,
+  p: PALETTE.swordGlow,
+};
+
+export const KNIGHT_SPRITE_PALETTE: Record<string, string> = {
+  H: '#cbd5e1', // Steel greathelm crown
+  B: '#94a3b8', // Steel helmet brow plate
+  S: '#475569', // Iron cheekguard / gauntlets
+  V: '#090d14', // Dark iron T-visor slit
+  E: '#7dd3fc', // Glowing cyan knight eye slit
+  A: '#e2e8f0', // Bright polished steel plate
+  a: '#94a3b8', // Mid steel plate
+  d: '#475569', // Shaded steel greaves / cuisses
+  r: '#1e293b', // Deep shaded rear steel leg/arm
+  R: '#64748b', // Shaded rear steel sabaton
+  m: '#64748b', // Chainmail weave bright ring
+  M: '#1e293b', // Chainmail weave dark link
+  C: '#dc2626', // Crimson knight plume & mantle highlight
+  c: '#991b1b', // Crimson knight surcoat & cape
+  k: '#450a0a', // Deep shadow crimson cape
+  G: '#fde047', // Gilded gold armor trim & rivets
+  g: '#d97706', // Bronze/gold hilt
+  W: PALETTE.swordCore,
+  L: PALETTE.swordCyan,
+  b: PALETTE.swordGlow,
+  Y: '#fbbf24',
+  P: '#fde047', // Gilded knight shield rim
+  p: '#38bdf8', // Radiant relic shield face
+};
+
+// Every frame is 48 cols wide x 24 rows tall (scale=2 -> 96x48px, hero body = 38px tall, feet at bottom row)
+export const SPRITE_ANCHOR_X = 16;
+
+
+
+========== pixelSprites.ts ==========
+
+export {
+  KNIGHT_SPRITE_PALETTE,
+  SPRITE_ANCHOR_X,
+  SPRITE_PALETTE,
+} from './sprites/palettes';
+export {
+  getPaletteForStyle,
+  getSpriteForStyle,
+  transformGridToKnight,
+} from './sprites/knightTransform';
+
+function frame(rows: string[]): string[] {
+  const padded = rows.map((r) => (r.length < 48 ? r + '.'.repeat(48 - r.length) : r.slice(0, 48)));
+  while (padded.length < 24) {
+    padded.unshift('.'.repeat(48));
+  }
+  return padded.slice(-24);
+}
+
+// --- INTRO SPECIFIC POSES (Calm, grounded unsheathing — NO combat slashes!) ---
+export const INTRO_SHEATHED_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '............CBBBBBB.............................',
+    '.........CCC.SSSSES.............................',
+    '............HHSSSS..............................',
+    '...........ccAAAAAAa............................',
+    '..........ccCddaaaAA............................',
+    '.........kkccddaaaaA............................',
+    '........kkcc.ddaaaad............................',
+    '........kcc..CCgGGCd............................',
+    '.......kkc..gGddaaad............................',
+    '.......kc..dd.dd..dd............................',
+    '......kc..dd..dd..aa............................',
+    '..............dd..aa............................',
+    '..............dd..dd............................',
+    '..............dd..dd............................',
+    '.............ddd..ddd...........................',
+    '.............AAa..AAa...........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCCBBBBBB.............................',
+    '........CC...SSSSES.............................',
+    '............HHSSSS..............................',
+    '..........cccAAAAAAa............................',
+    '.........kkccddaaaAA............................',
+    '........kkcc.ddaaaaA............................',
+    '.......kkc...ddaaaad............................',
+    '.......kc....CCgGGCd............................',
+    '......kc....gGddaaad............................',
+    '...........dd.dd..dd............................',
+    '..........dd..dd..aa............................',
+    '..............dd..aa............................',
+    '..............dd..dd............................',
+    '..............dd..dd............................',
+    '.............ddd..ddd...........................',
+    '.............AAa..AAa...........................',
+  ]),
+];
+
+export const INTRO_UNSHEATHE_FRAMES: string[][] = [
+  // Frame 0: Hand grips relic hilt at waist
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '..........CCBBBBBBB.............................',
+    '.........CC..SSSSES.............................',
+    '............HHSSSS..............................',
+    '...........ccAAAAAAa............................',
+    '..........cc.ddaaaAA............................',
+    '.........kkc.ddaaaaA............................',
+    '........kkc..ddaaaad............................',
+    '........kc..gGGgGGCd............................',
+    '...........ddGddaaad............................',
+    '..........dd..dd..dd............................',
+    '.........dd...dd..aa............................',
+    '..............dd..aa............................',
+    '..............dd..dd............................',
+    '..............dd..dd............................',
+    '.............ddd..ddd...........................',
+    '.............AAa..AAa...........................',
+  ]),
+  // Frame 1: Blade glides halfway out of scabbard with cyan glint
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............................',
+    '............HHSSSS..............................',
+    '..........cccAAAAAAa............................',
+    '.........kkccddaaaAA............................',
+    '........kkcc.ddaaaaA............................',
+    '.......kkc...ddaaaad............................',
+    '.......kc....CCgGGCd.bW.........................',
+    '............ddGddaaadWL.........................',
+    '...........dd..dd..dWL..........................',
+    '..........dd...dd..aa...........................',
+    '...............dd..aa...........................',
+    '...............dd..dd...........................',
+    '...............dd..dd...........................',
+    '..............ddd..ddd..........................',
+    '..............AAa..AAa..........................',
+  ]),
+  // Frame 2: Relic sword fully drawn forward in steady guard
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '..........CCBBBBBBB.............................',
+    '.........CC..SSSSES.............................',
+    '............HHSSSS.............bW...............',
+    '..........cccAAAAAAa..........bWL...............',
+    '.........kkccddaaaAA.........bWL................',
+    '........kkc..ddaaaaA........bWL.................',
+    '.......kkc...ddaaaad.......bWL..................',
+    '.......kc....CCgGGCd......bWL...................',
+    '............dd.ddaaad....gGW....................',
+    '...........dd..dd..dd...Gg......................',
+    '...............dd..aa...........................',
+    '...............dd..aa...........................',
+    '...............dd..dd...........................',
+    '...............dd..dd...........................',
+    '..............ddd..ddd..........................',
+    '..............AAa..AAa..........................',
+  ]),
+];
+
+// --- IDLE (4 frames: subtle chest breathing, cloak flutter & poised sword guard) ---
+export const IDLE_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '............CBBBBBB.............................',
+    '.........CCC.SSSSES.............................',
+    '............HHSSSS.............bW...............',
+    '...........ccAAAAAAa..........bWL...............',
+    '..........ccCddaaaAA.........bWL................',
+    '.........kkccddaaaaA........bWL.................',
+    '........kkcc.ddaaaad.......bWL..................',
+    '........kcc..CCgGGCd......bWL...................',
+    '.......kkc...ddaaaad.....gGW....................',
+    '.......kc....rr...dd....Gg......................',
+    '......kc.....rr...aa............................',
+    '.............rr...aa............................',
+    '.............rr...dd............................',
+    '.............rr...dd............................',
+    '............rrr...ddd...........................',
+    '............RRr...AAa...........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............W...............',
+    '............HHSSSS............bWL...............',
+    '..........cccAAAAAAa.........bWL................',
+    '.........kkccddaaaAA........bWL.................',
+    '........kkcc.ddaaaaA.......bWL..................',
+    '.......kkc...ddaaaad......bWL...................',
+    '.......kc....CCgGGCd.....bWL....................',
+    '......kc.....ddaaaad....gGW.....................',
+    '.............rr...dd...Gg.......................',
+    '.............rr...aa............................',
+    '.............rr...aa............................',
+    '.............rr...dd............................',
+    '.............rr...dd............................',
+    '............rrr...ddd...........................',
+    '............RRr...AAa...........................',
+  ]),
+  frame([
+    '................................................',
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '........CCCCBBBBBBB............bW...............',
+    '.......CC....SSSSES...........bWL...............',
+    '............HHSSSS...........bWL................',
+    '..........cccAAAAAAa........bWL.................',
+    '.........kkccddaaaAA.......bWL..................',
+    '........kkc..ddaaaaA......bWL...................',
+    '.......kkc...ddaaaad.....gGW....................',
+    '.......kc....CCgGGCd....Gg......................',
+    '.............rr...dd............................',
+    '.............rr...aa............................',
+    '.............rr...aa............................',
+    '.............rr...dd............................',
+    '.............rr...dd............................',
+    '............rrr...ddd...........................',
+    '............RRr...AAa...........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCBBBBBBB............bL...............',
+    '........CC...SSSSES...........bWL...............',
+    '............HHSSSS...........bWL................',
+    '..........cccAAAAAAa........bWL.................',
+    '.........kkccddaaaAA.......bWL..................',
+    '........kkc..ddaaaaA......bWL...................',
+    '.......kkc...ddaaaad.....bWL....................',
+    '.......kc....CCgGGCd....gGW.....................',
+    '......kc.....ddaaaad...Gg.......................',
+    '.............rr...dd............................',
+    '.............rr...aa............................',
+    '.............rr...aa............................',
+    '.............rr...dd............................',
+    '.............rr...dd............................',
+    '............rrr...ddd...........................',
+    '............RRr...AAa...........................',
+  ]),
+];
+
+// --- RUN (6 frames: authentic alternating sprint stride with bobbing, forward lean & shaded rear leg r/R) ---
+export const RUN_FRAMES: string[][] = [
+  // Frame 0: Right leg contact forward, Left rear leg (r/R) pushing off behind
+  frame([
+    '................HHHH............................',
+    '...............HHHHHH...........................',
+    '......CCCCCC..BBBBBBB...........................',
+    '.....CC........SSSSES...........................',
+    '..............HHSSSS............................',
+    '.....bbb......AAAAAAa...........................',
+    '....bWWWLgG..ddaaaaAA...........................',
+    '..kkccc......ddaaaaaA...........................',
+    '.kkcc........CCgGGddd...........................',
+    '.kc..........rraaddd............................',
+    '............rrr...ddd...........................',
+    '...........rrr.....ddd..........................',
+    '..........rrr.......aaa.........................',
+    '.........rrr.........ddd........................',
+    '.........rr...........dd........................',
+    '........RRR...........ddd.......................',
+    '........RRr...........AAa.......................',
+  ]),
+  // Frame 1: Right leg down / weight absorb (1px lower), rear leg lifts heel
+  frame([
+    '................HHHH............................',
+    '.......CCCCC...HHHHHH...........................',
+    '......CC......BBBBBBB...........................',
+    '...............SSSSES...........................',
+    '.....bWL......HHSSSS............................',
+    '....bWWWLggG..AAAAAAa...........................',
+    '..kkccc.......ddaaaaAA..........................',
+    '.kkcc.........ddaaaaaA..........................',
+    '.kc...........CCgGGddd..........................',
+    '.............rraaaaddd..........................',
+    '............rrr...ddd...........................',
+    '...........rrr...ddd............................',
+    '..........rrr....aaa............................',
+    '..........RRr....ddd............................',
+    '..................dd............................',
+    '..................AAa...........................',
+  ]),
+  // Frame 2: Passing stride — Right leg vertical, rear leg (r/R) knee bends high forward
+  frame([
+    '................HHHH............................',
+    '...............HHHHHH...........................',
+    '........CCCCC.BBBBBBB...........................',
+    '.......CC......SSSSES...........................',
+    '......bWL.....HHSSSS............................',
+    '.....bWWLgG...AAAAAAa...........................',
+    '...kkccc......ddaaaaAA..........................',
+    '..kkcc........ddaaaaaA..........................',
+    '.kkc..........CCgGGddd..........................',
+    '..............ddaaarrr..........................',
+    '..............ddd...rrr.........................',
+    '..............ddd....RRr........................',
+    '..............aaa...............................',
+    '..............ddd...............................',
+    '..............dd................................',
+    '..............ddd...............................',
+    '..............AAa...............................',
+  ]),
+  // Frame 3: Left leg (r/R) contact forward, Right leg pushing off behind
+  frame([
+    '................HHHH............................',
+    '...............HHHHHH...........................',
+    '.....CCCCCCC..BBBBBBB...........................',
+    '....CC.........SSSSES...........................',
+    '..............HHSSSS............................',
+    '......bWL.....AAAAAAa...........................',
+    '.....bWWLLgG.ddaaaaAA...........................',
+    '..kkkcc......ddaaaaaA...........................',
+    '.kkcc........CCgGGddd...........................',
+    '.kc..........ddaaarrr...........................',
+    '............ddd....rrr..........................',
+    '...........ddd......rrr.........................',
+    '..........aaa........rrr........................',
+    '.........ddd..........rr........................',
+    '.........dd...........RRr.......................',
+    '........ddd.....................................',
+    '........AAa.....................................',
+  ]),
+  // Frame 4: Left leg (r/R) down / weight absorb (1px lower), right leg lifts heel behind
+  frame([
+    '................HHHH............................',
+    '.......CCCCC...HHHHHH...........................',
+    '......CC......BBBBBBB...........................',
+    '...............SSSSES...........................',
+    '.....bW.......HHSSSS............................',
+    '....bWWLgGG...AAAAAAa...........................',
+    '..kkccc.......ddaaaaAA..........................',
+    '.kkcc.........ddaaaaaA..........................',
+    '.kc...........CCgGGddd..........................',
+    '.............ddaaarrr...........................',
+    '............ddd...rrr...........................',
+    '...........ddd....rrr...........................',
+    '..........aaa.....RRr...........................',
+    '..........AAa...................................',
+    '................................................',
+  ]),
+  // Frame 5: Passing stride — Left leg (r/R) vertical, front right leg knee bends high forward
+  frame([
+    '................HHHH............................',
+    '...............HHHHHH...........................',
+    '........CCCCC.BBBBBBB...........................',
+    '.......CC......SSSSES...........................',
+    '......bL......HHSSSS............................',
+    '.....bWWLgG...AAAAAAa...........................',
+    '...kkccc......ddaaaaAA..........................',
+    '..kkcc........ddaaaaaA..........................',
+    '.kkc..........CCgGGddd..........................',
+    '..............rraaaddd..........................',
+    '..............rrr...ddd.........................',
+    '..............rrr....aaa........................',
+    '..............rrr.....AAa.......................',
+    '..............rr................................',
+    '..............rr................................',
+    '..............rrr...............................',
+    '..............RRr...............................',
+  ]),
+];
+
+// --- JUMP / FALL (2 frames: full proportional airborne height) ---
+export const JUMP_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............................',
+    '............HHSSSS...........bW.................',
+    '...........ccAAAAAAa........bWL.................',
+    '..........ccddaaaaAA.......bWL..................',
+    '.........kkccddaaaad......bWL...................',
+    '.........kc..CCgGGCd.....gGW....................',
+    '............ddaaaddd....Gg......................',
+    '...........ddd...ddd............................',
+    '...........ddd....ddd...........................',
+    '..........ddd.....ddd...........................',
+    '..........AAa......ddd..........................',
+    '...................AAa..........................',
+  ]),
+  frame([
+    '.........CC..HHHH...............................',
+    '........CC..HHHHHH..............................',
+    '.......CC...BBBBBBB.............................',
+    '......CC.....SSSSES.........bL..................',
+    '............HHSSSS.........bWL..................',
+    '..........cccAAAAAAa......bWL...................',
+    '.........kkccddaaaAA.....bWL....................',
+    '........kkc..ddaaaad....bWL.....................',
+    '........kc...CCgGGCd...gGW......................',
+    '............ddaaaddd..Gg........................',
+    '............ddd...ddd...........................',
+    '...........ddd.....ddd..........................',
+    '...........dd.......dd..........................',
+    '..........ddd.......ddd.........................',
+    '..........AAa.......AAa.........................',
+  ]),
+];
+
+// --- DOUBLE JUMP SOMERSAULT (4 crisp spin frames) ---
+export const DOUBLE_JUMP_FRAMES: string[][] = [
+  frame([
+    '..............bWWL..............................',
+    '............bWLLLLG.............................',
+    '...........gg.HHHH..............................',
+    '.............BBBBBB.............................',
+    '..........CCddaaaAA.............................',
+    '.........kkcddaaaaA.............................',
+    '..........ddCCgGGd..............................',
+    '..........AAa..AAa..............................',
+    '................................................',
+    '................................................',
+  ]),
+  frame([
+    '............bbWWWW..............................',
+    '..........bLLLGGGGaaCC..........................',
+    '..........AAaddddAAkkk..........................',
+    '...........SSSEEBcc.............................',
+    '...........HHHHHH...............................',
+    '............AAaAAa..............................',
+    '................................................',
+    '................................................',
+  ]),
+  frame([
+    '...........AAa..AAa.............................',
+    '..........ddCCgGGd..............................',
+    '.........kkcddaaaaA.............................',
+    '..........CCddaaaAA.............................',
+    '.............BBBBBB.............................',
+    '...........gg.HHHH..............................',
+    '............bWLLLLG.............................',
+    '..............bWWL..............................',
+    '................................................',
+  ]),
+  frame([
+    '..........LLWWWWbb..............................',
+    '........CCaaGGGGLLLb............................',
+    '........kkkAAddddAAA............................',
+    '..........ccBBEESSS.............................',
+    '...........HHHHHH...............................',
+    '............AAaAAa..............................',
+    '................................................',
+    '................................................',
+  ]),
+];
+
+// --- CROUCH (2 frames: intentionally low ducking pose) ---
+export const CROUCH_FRAMES: string[][] = [
+  frame([
+    '.............HHHH...............................',
+    '..........CCBBBBBBB.............................',
+    '.........CC..SSSSES.............................',
+    '.........kkcAAAAAAa........bWL..................',
+    '........kkccddaaaAA.......bWL...................',
+    '.......kkc..ddaaaad......bWL....................',
+    '.......kc...CCgGGCd.....gGW.....................',
+    '............ddd..ddd...Gg.......................',
+    '............ddd..ddd............................',
+    '...........AAa....AAa...........................',
+  ]),
+  frame([
+    '.............HHHH...............................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............................',
+    '........kkccAAAAAAa........bLL..................',
+    '.......kkcc.ddaaaAA.......bWL...................',
+    '......kkc...ddaaaad......bWL....................',
+    '......kc....CCgGGCd.....gGW.....................',
+    '............ddd..ddd...Gg.......................',
+    '............ddd..ddd............................',
+    '...........AAa....AAa...........................',
+  ]),
+];
+
+// --- DASH (2 frames: full proportional leaning dash) ---
+export const DASH_FRAMES: string[][] = [
+  frame([
+    '...............HHHH.............................',
+    '...LLLLLL.....HHHHHH............................',
+    '..CCCCCCCCCC.BBBBBBB............................',
+    '.CC...........SSSSES............................',
+    '..............HHSSSS............................',
+    '...bWWWWWWWWWAAAAAAa............................',
+    '..bLLLLLLLLgGddaaaAA............................',
+    '......kkkkcc.ddaaaaA............................',
+    '.............CCgGGddd...........................',
+    '............ddaaaddd............................',
+    '...........ddd....ddd...........................',
+    '..........ddd......ddd..........................',
+    '.........ddd........ddd.........................',
+    '........AAa..........AAa........................',
+  ]),
+  frame([
+    '...............HHHH.............................',
+    '..WWWWWWW.....HHHHHH............................',
+    '.CCCCCCCCCCC.BBBBBBB............................',
+    'CC............SSSSES............................',
+    '..............HHSSSS............................',
+    '..bLLLLLLLLLLAAAAAAa............................',
+    '.bWWWWWWWWgGddaaaaAA............................',
+    '.....kkkkcc..ddaaaaA............................',
+    '.............CCgGGddd...........................',
+    '............ddaaaddd............................',
+    '...........ddd....ddd...........................',
+    '..........ddd......ddd..........................',
+    '.........ddd........ddd.........................',
+    '........AAa..........AAa........................',
+  ]),
+];
+
+// --- SHIELD & PERFECT PARRY (2 frames: full 18-row height) ---
+export const SHIELD_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.........pP..................',
+    '..........CCBBBBBBB........ppPP.................',
+    '.........CC..SSSSES........ppPP.................',
+    '........kkc.HHSSSS.........ppPP.................',
+    '.......kkc..AAAAAAaa......gppPP.................',
+    '......kkc...ddaaaaAA......gppPP.................',
+    '......kc....ddaaaaad.......ppPP.................',
+    '............CCgGGddd.......ppPP.................',
+    '............ddaaaddd........pP..................',
+    '............dd....dd............................',
+    '............dd....dd............................',
+    '...........ddd....ddd...........................',
+    '...........ddd....ddd...........................',
+    '...........AAa....AAa...........................',
+    '................................................',
+  ].length < 18
+    ? [
+        '..............HHHH..............................',
+        '.............HHHHHH.........pP..................',
+        '..........CCBBBBBBB........ppPP.................',
+        '.........CC..SSSSES........ppPP.................',
+        '........kkc.HHSSSS.........ppPP.................',
+        '.......kkc..AAAAAAaa......gppPP.................',
+        '......kkc...ddaaaaAA......gppPP.................',
+        '......kc....ddaaaaad.......ppPP.................',
+        '............CCgGGddd.......ppPP.................',
+        '............ddaaaddd.......ppPP.................',
+        '............dd....dd........pP..................',
+        '............dd....dd............................',
+        '...........ddd....ddd...........................',
+        '...........ddd....ddd...........................',
+        '...........dd......dd...........................',
+        '...........dd......dd...........................',
+        '..........ddd......ddd..........................',
+        '..........AAa......AAa..........................',
+      ]
+    : []),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.........WW..................',
+    '.........CCCBBBBBBB........pWWP.................',
+    '........CC...SSSSES.......ppWWPP................',
+    '.......kkc..HHSSSS........ppWWPP................',
+    '......kkc...AAAAAAaa.....gppWWPP................',
+    '......kc....ddaaaaAA.....gppWWPP................',
+    '............ddaaaaad......ppWWPP................',
+    '............CCgGGddd......ppWWPP................',
+    '............ddaaaddd......ppWWPP................',
+    '............dd....dd.......pWWP.................',
+    '............dd....dd........WW..................',
+    '...........ddd....ddd...........................',
+    '...........ddd....ddd...........................',
+    '...........dd......dd...........................',
+    '...........dd......dd...........................',
+    '..........ddd......ddd..........................',
+    '..........AAa......AAa..........................',
+  ]),
+];
+
+// =========================================================================
+// 6-HIT BRUTAL SWORD COMBO ANIMATIONS (FULL 18-ROW HERO HEIGHT IN EVERY FRAME!)
+// =========================================================================
+
+// COMBO 1: OVERHEAD SPLIT CLEAVE (4 frames)
+export const SLASH1_FRAMES: string[][] = [
+  frame([
+    '......WW........................................',
+    '.....bWWL.......................................',
+    '.....bWL..HHHH..................................',
+    '......gG.HHHHHH.................................',
+    '.......GGGGGGGG.................................',
+    '.......CCC..SSSSES..............................',
+    '......kkc..HHSSSS...............................',
+    '.....kkc...AAAAAAa..............................',
+    '.....kc....ddaaaAA..............................',
+    '...........ddaaadd..............................',
+    '...........CCgGGCd..............................',
+    '..........ddd..ddd..............................',
+    '..........ddd..ddd..............................',
+    '..........dd....dd..............................',
+    '..........dd....dd..............................',
+    '.........ddd....ddd.............................',
+    '.........AAa....AAa.............................',
+  ]),
+  frame([
+    '................WWWWWWWWbb......................',
+    '.............WWWWLLLLLLLLLbb....................',
+    '..........WWWW..LLLLLLLLLLWWWb..................',
+    '.........bW.....HHHH..LLLLLWWWW.................',
+    '.........gG....HHHHHH....LLLWWWW................',
+    '..........GGGG.BBBBBB......LLWWWW...............',
+    '..........CC...SSSSES.......LLWWWb..............',
+    '.........kkc..HHSSSS.........LLWWb..............',
+    '........kkc...AAAAAAa...gGGG..LLWb..............',
+    '........kc....ddaaaaAA.gGG....bWWb..............',
+    '..............CCgGGddd........bWb...............',
+    '.............ddaaadddd.........bb...............',
+    '.............ddd...ddd..........................',
+    '............ddd.....ddd.........................',
+    '............dd.......dd.........................',
+    '............dd.......dd.........................',
+    '...........ddd.......ddd........................',
+    '...........AAa.......AAa........................',
+  ]),
+  frame([
+    '........................bbLL....................',
+    '.........................bbWWL..................',
+    '..............HHHH........bbWWL.................',
+    '.............HHHHHH........bbWWL................',
+    '.........CCCBBBBBBB.........bbWWL...............',
+    '........CC...SSSSES..........bbWWL..............',
+    '.......kkc..HHSSSS............bbWWL.............',
+    '......kkc...AAAAAAa.....gGG....bbWWL............',
+    '......kc....ddaaaaAA...gGG......bbWWL...........',
+    '............ddaaaaad..GG.........bbWWL..........',
+    '............CCgGGddd..............bbWWY.........',
+    '...........ddaaadddd...............bbYY.........',
+    '...........ddd...ddd............................',
+    '..........ddd.....ddd...........................',
+    '..........dd.......dd...........................',
+    '..........dd.......dd...........................',
+    '.........ddd.......ddd..........................',
+    '.........AAa.......AAa..........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............................',
+    '.......kkc..HHSSSS..............................',
+    '......kkc...AAAAAAa.............................',
+    '......kc....ddaaaaAA............................',
+    '............ddaaaaad............................',
+    '............CCgGGddd.gG.........................',
+    '............ddaaaddd..GGbLL.....................',
+    '...........ddd...ddd....bbWWL...................',
+    '...........ddd...ddd.......bbWW.................',
+    '..........ddd.....ddd...........................',
+    '..........dd.......dd...........................',
+    '..........dd.......dd...........................',
+    '.........ddd.......ddd..........................',
+    '.........AAa.......AAa..........................',
+  ]),
+];
+
+// COMBO 2: REVERSE HORIZONTAL GUT-SLASH (4 frames)
+export const SLASH2_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '..........CCBBBBBBB.............................',
+    '.........CC..SSSSES.............................',
+    '............HHSSSS..............................',
+    '....WWLL....AAAAAAa.............................',
+    '...bWWWWgG..ddaaaAA.............................',
+    '..kkcc......ddaaaad.............................',
+    '.kkc........CCgGGCd.............................',
+    '.kc.........ddaaadd.............................',
+    '............dd...dd.............................',
+    '............dd...dd.............................',
+    '...........ddd...ddd............................',
+    '...........dd.....dd............................',
+    '...........dd.....dd............................',
+    '..........ddd.....ddd...........................',
+    '..........AAa.....AAa...........................',
+  ]),
+  frame([
+    '...............HHHH.............................',
+    '..............HHHHHH............................',
+    '.......CCCCCC.BBBBBBB..YYYY.....................',
+    '......CC.......SSSSES..WWWWWWWWWWWWWWWWWW.......',
+    '.....kkc......HHSSSS...LLLLLLLLLLLLLLLLLLLLLLW..',
+    '....kkc.......AAAAAAaaGGGGWWWWWWWWWWWWWWWWWWb...',
+    '....kc........ddaaaaAA......bbbbbbbbbbbbbbb.....',
+    '..............ddaaaaad..........................',
+    '..............CCgGGddd..........................',
+    '.............ddaaadddd..........................',
+    '.............ddd....ddd.........................',
+    '............ddd......ddd........................',
+    '............dd........dd........................',
+    '............dd........dd........................',
+    '...........ddd........ddd.......................',
+    '...........AAa........AAa.......................',
+  ]),
+  frame([
+    '...............HHHH.............................',
+    '..............HHHHHH............Y...............',
+    '.....CCCCCCCC.BBBBBBB..............Y............',
+    '....CC.........SSSSES...........................',
+    '...kkc........HHSSSS............................',
+    '..kkc.........AAAAAAa.......gGGLLLLLLLLLLLLWW...',
+    '..kc..........ddaaaaAA.....gGG.bbbbbbbbbbbbbb...',
+    '..............ddaaaaad..........................',
+    '..............CCgGGddd.............Y............',
+    '.............ddaaadddd..........................',
+    '.............ddd....ddd.........................',
+    '............ddd......ddd........................',
+    '............dd........dd........................',
+    '............dd........dd........................',
+    '...........ddd........ddd.......................',
+    '...........AAa........AAa.......................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '........CCCCBBBBBBB.............................',
+    '.......CC....SSSSES.............................',
+    '......kkc...HHSSSS..............................',
+    '.....kkc....AAAAAAa.............................',
+    '.....kc.....ddaaaaAA...gGGbLL...................',
+    '............ddaaaaad.....bWWL...................',
+    '............CCgGGddd.......bWL..................',
+    '............ddaaaddd............................',
+    '............ddd..ddd............................',
+    '...........ddd....ddd...........................',
+    '...........dd......dd...........................',
+    '...........dd......dd...........................',
+    '..........ddd......ddd..........................',
+    '..........AAa......AAa..........................',
+  ]),
+];
+
+// COMBO 3: TWIN LIGHTNING PIERCE THRUST (4 frames)
+export const SLASH3_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '........CCCCBBBBBBB.............................',
+    '.......CC....SSSSES.............................',
+    '......kkc...HHSSSS..............................',
+    '.....kkc....AAAAAAa.............................',
+    '.....kc...gGddaaaAA.............................',
+    '....bWWWLgG.ddaaaad.............................',
+    '............CCgGGCd.............................',
+    '...........ddaaaddd.............................',
+    '...........ddd...ddd............................',
+    '..........ddd.....ddd...........................',
+    '..........dd.......dd...........................',
+    '..........dd.......dd...........................',
+    '.........ddd.......ddd..........................',
+    '.........AAa.......AAa..........................',
+  ]),
+  frame([
+    '.................HHHH...........................',
+    '................HHHHHH..........YY..............',
+    '..CCCCCCCC.....BBBBBBB..........................',
+    '.CC.............SSSSES........WWWWWWWWWWWWWWWWW.',
+    '...............HHSSSS....gGGGGLLLLLLLLLLLLLLLLLW',
+    '..kkkkkkkk....AAAAAAaa.gGGGGWWWWWWWWWWWWWWWWWWW.',
+    '..............ddaaaaaAA.........bbbbbbbbbbbbbb..',
+    '..............ddaaaaaad.........................',
+    '..............CCgGGdddd.........................',
+    '.............ddaaaddddd.........................',
+    '............ddd......ddd........................',
+    '...........ddd........ddd.......................',
+    '...........dd..........dd.......................',
+    '..........dd...........dd.......................',
+    '.........ddd...........ddd......................',
+    '.........AAa...........AAa......................',
+  ]),
+  frame([
+    '.................HHHH............Y......Y.......',
+    '................HHHHHH............Y....Y........',
+    '.....CCCCCC....BBBBBBB.............YYYY.........',
+    '....CC..........SSSSES.......GGGGGGGGGGGGGGGGGG.',
+    '...kkc.........HHSSSS....gGG.WWWWWWWWWWWWWWWWWW.',
+    '..kkc..........AAAAAAaa.........LLLLLLLLLLLLLLL.',
+    '..kc...........ddaaaaaAA........................',
+    '...............ddaaaaaad........................',
+    '...............CCgGGdddd........................',
+    '.............ddaaadddddd........................',
+    '.............ddd......ddd.......................',
+    '............ddd........ddd......................',
+    '............dd..........dd......................',
+    '...........dd...........dd......................',
+    '..........ddd...........ddd.....................',
+    '..........AAa...........AAa.....................',
+  ]),
+  frame([
+    '................HHHH............................',
+    '...............HHHHHH...........................',
+    '........CCCCC.BBBBBBB...........................',
+    '.......CC......SSSSES...........................',
+    '......kkc.....HHSSSS............................',
+    '.....kkc......AAAAAAa...........................',
+    '.....kc.......ddaaaaAAgGGbLL....................',
+    '..............ddaaaaad...bWWL...................',
+    '..............CCgGGddd..........................',
+    '.............ddaaadddd..........................',
+    '.............ddd....ddd.........................',
+    '............ddd......ddd........................',
+    '............dd........dd........................',
+    '............dd........dd........................',
+    '...........ddd........ddd.......................',
+    '...........AAa........AAa.......................',
+  ]),
+];
+
+// COMBO 4: RISING DRAGON UPPERCUT (4 frames)
+export const SLASH4_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '..........CCBBBBBBB.............................',
+    '.........CC..SSSSES.............................',
+    '........kkc.HHSSSS..............................',
+    '.......kkc..AAAAAAa.............................',
+    '......kkc...ddaaaAA.gG..........................',
+    '......kc....ddaaaad..GGbWWL.....................',
+    '............CCgGGCd.............................',
+    '...........ddaaaddd.............................',
+    '...........ddd..ddd.............................',
+    '..........ddd....ddd............................',
+    '..........dd......dd............................',
+    '..........dd......dd............................',
+    '.........ddd......ddd...........................',
+    '.........AAa......AAa...........................',
+  ]),
+  frame([
+    '.........................WWWWLL.................',
+    '........................WWWWWWLLb...............',
+    '.......................WWWWWWWLLLb..............',
+    '......................WWWWWWWWLLLb..............',
+    '................HHHH..WWWWWWWWLLb...............',
+    '...............HHHHHH.WWWWWWWLLb................',
+    '..........CCC.BBBBBBB.WWWWWWLLb.................',
+    '.........CC....SSSSES.gGGGGLLb..................',
+    '........kkc...HHSSSS..GGG.bLb...................',
+    '.......kkc....AAAAAAaa..........................',
+    '.......kc.....ddaaaaAA..........................',
+    '..............ddaaaaad..........................',
+    '..............CCgGGddd..........................',
+    '.............ddaaadddd..........................',
+    '.............ddd....ddd.........................',
+    '............ddd......ddd........................',
+    '............dd........dd........................',
+    '...........AAa........AAa.......................',
+  ]),
+  frame([
+    '.......................YYYY.....................',
+    '.......................WWWWLL...................',
+    '.......................WWWWLLb..................',
+    '.......................WWWWLLb..................',
+    '.......................WWWWLLb..................',
+    '................HHHH...gGGGLLb..................',
+    '...............HHHHHH..GGG......................',
+    '..........CCC.BBBBBBB...........................',
+    '.........CC....SSSSES...........................',
+    '........kkc...HHSSSS............................',
+    '.......kkc....AAAAAAa...........................',
+    '.......kc.....ddaaaaAA..........................',
+    '..............ddaaaaad..........................',
+    '..............CCgGGddd..........................',
+    '.............ddaaadddd..........................',
+    '.............ddd....ddd.........................',
+    '............ddd......ddd........................',
+    '............AAa......AAa........................',
+  ]),
+  frame([
+    '..............HHHH........bW....................',
+    '.............HHHHHH......bWL....................',
+    '.........CCCBBBBBBB.....bWL.....................',
+    '........CC...SSSSES....gGW......................',
+    '.......kkc..HHSSSS....Gg........................',
+    '......kkc...AAAAAAa.............................',
+    '......kc....ddaaaaAA............................',
+    '............ddaaaaad............................',
+    '............CCgGGddd............................',
+    '............ddaaaddd............................',
+    '............ddd..ddd............................',
+    '............dd....dd............................',
+    '...........ddd....ddd...........................',
+    '...........dd......dd...........................',
+    '..........ddd......ddd..........................',
+    '..........AAa......AAa..........................',
+  ]),
+];
+
+// COMBO 5: CYCLONE WHIRLWIND SPIN (4 frames)
+export const SLASH5_FRAMES: string[][] = [
+  frame([
+    '.......bbbbWWWWWWWWWWLLLLLLbbbb.................',
+    '....bbbWWWWLLLLLLLLLLLLLLLLWWWWbb...............',
+    '...bWWLL......HHHH........LLWWWWb...............',
+    '..bWWL.......HHHHHH........LLWWWb...............',
+    '..bWL....CCCBBBBBBB.........LWWWb...............',
+    '..bWL...CC...SSSSES...gGGGG.LWWWb...............',
+    '...bL..kkc..HHSSSS...gGG...LLWWb................',
+    '....bb.kkc..AAAAAAaa.......LLWb.................',
+    '......bbbb..ddaaaaAA......bbbb..................',
+    '............ddaaaaad............................',
+    '............CCgGGddd............................',
+    '...........ddaaadddd............................',
+    '...........ddd....ddd...........................',
+    '..........ddd......ddd..........................',
+    '..........dd........dd..........................',
+    '.........ddd........ddd.........................',
+    '.........AAa........AAa.........................',
+  ]),
+  frame([
+    '......YYYYWWWWWWWWWWWWWWWWWWYYYY................',
+    '...bbbLLLLWWWWWWWWWWWWWWWWWWLLLLbbb.............',
+    '..bWWL........HHHH..........LLWWWWb.............',
+    '.bWWL........HHHHHH..........LLWWWb.............',
+    '.bWL.....CCCBBBBBBB...........LWWWb.............',
+    '.bWL....CC...SSSSES..gGGGG....LWWWb.............',
+    '..bL...kkc..HHSSSS...gG......LLWWb..............',
+    '...bb..kkc..AAAAAAaa........LLWbb...............',
+    '.....bbbbb..ddaaaaAA.....bbbbb..................',
+    '............ddaaaaad............................',
+    '............CCgGGddd............................',
+    '...........ddaaadddd............................',
+    '...........ddd....ddd...........................',
+    '..........ddd......ddd..........................',
+    '..........dd........dd..........................',
+    '.........ddd........ddd.........................',
+    '.........AAa........AAa.........................',
+  ]),
+  frame([
+    '.......bbbbLLLLLLLLLLLLLLLLbbbb.................',
+    '....bbbWWWWWWWWWWWWWWWWWWWWWWWWbb...............',
+    '...bWWL.......HHHH........LLWWWWb...............',
+    '..bWWL.......HHHHHH........LLWWWb...............',
+    '..bWL....CCCBBBBBBB.........LWWWb...............',
+    '..bWL...CC...SSSSES.........LWWWb...............',
+    '...bL..kkc..HHSSSS..........LLWWb...............',
+    '....bb.kkc..AAAAAAaa........LLWb................',
+    '......bbbb..ddaaaaAA.gGGG..bbbb.................',
+    '............ddaaaaad..gG........................',
+    '............CCgGGddd............................',
+    '...........ddaaadddd............................',
+    '...........ddd....ddd...........................',
+    '..........ddd......ddd..........................',
+    '..........dd........dd..........................',
+    '.........ddd........ddd.........................',
+    '.........AAa........AAa.........................',
+  ]),
+  frame([
+    '..............HHHH.........bW...................',
+    '.............HHHHHH.......bWL...................',
+    '.........CCCBBBBBBB......bWL....................',
+    '........CC...SSSSES.....gGW.....................',
+    '.......kkc..HHSSSS.....Gg.......................',
+    '......kkc...AAAAAAa.............................',
+    '......kc....ddaaaaAA............................',
+    '............ddaaaaad............................',
+    '............CCgGGddd............................',
+    '............ddaaaddd............................',
+    '............ddd..ddd............................',
+    '............dd....dd............................',
+    '...........ddd....ddd...........................',
+    '...........dd......dd...........................',
+    '..........ddd......ddd..........................',
+    '..........AAa......AAa..........................',
+  ]),
+];
+
+// COMBO 6: RELIC JUDGEMENT FINISHER (5 frames)
+export const SLASH6_FRAMES: string[][] = [
+  frame([
+    '................WWWW............................',
+    '...............bWWWWL...........................',
+    '...............bWWWWL...........................',
+    '...............bWWWWL...........................',
+    '...............bWWWWL...........................',
+    '...............gGGGGg...........................',
+    '..............HHHH..............................',
+    '.............HHHHHH.............................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............................',
+    '.......kkc..HHSSSS..............................',
+    '......kkc...AAAAAAa.............................',
+    '......kc....ddaaaaAA............................',
+    '............ddaaaaad............................',
+    '............CCgGGddd............................',
+    '............ddaaaddd............................',
+    '............ddd..ddd............................',
+    '............dd....dd............................',
+    '...........ddd....ddd...........................',
+    '...........AAa....AAa...........................',
+  ]),
+  frame([
+    '.....................YYYYWWWWWLLbb..............',
+    '..................YYYYWWWWWWWWWLLLb.............',
+    '...............YYYYWWWWWWWWWWWWLLLLb............',
+    '..............HHHH.WWWWWWWWWWWWLLLLb............',
+    '.............HHHHHH.WWWWWWWWWWWLLLLb............',
+    '.........CCCBBBBBBB..WWWWWWWWWWLLLLb............',
+    '........CC...SSSSES...WWWWWWWWWLLLLb............',
+    '.......kkc..HHSSSS.....WWWWWWWWLLLLb............',
+    '......kkc...AAAAAAaa.gGGWWWWWWWLLLLb............',
+    '......kc....ddaaaaAAgGG..WWWWWWLLLLb............',
+    '............ddaaaaad......WWWWWLLLLb............',
+    '............CCgGGddd.......WWWWLLLLb............',
+    '...........ddaaadddd........WWWLLLLb............',
+    '...........ddd...ddd........WWWLLLLb............',
+    '..........ddd.....ddd.......WWWLLLLb............',
+    '..........dd.......dd.......WWWLLLLb............',
+    '.........ddd.......ddd......YYYYWWWWYYYY........',
+    '.........AAa.......AAa..........................',
+  ]),
+  frame([
+    '............................YYYY................',
+    '...........................YYWWYY...............',
+    '...........................YYWWYY...............',
+    '..............HHHH.........YYWWYY...............',
+    '.............HHHHHH........YYWWYY...............',
+    '.........CCCBBBBBBB........LLWWLL...............',
+    '........CC...SSSSES........LLWWLL...............',
+    '.......kkc..HHSSSS.........LLWWLL...............',
+    '......kkc...AAAAAAa...gGG..LLWWLL...............',
+    '......kc....ddaaaaAA.gGG...LLWWLL...............',
+    '............ddaaaaad.......LLWWLL...............',
+    '............CCgGGddd......bLLWWLLb..............',
+    '...........ddaaadddd.....bLLLWWLLLb.............',
+    '...........ddd...ddd.....bLLLWWLLLb.............',
+    '..........ddd.....ddd....bLLLWWLLLb.............',
+    '..........dd.......dd....bLLLWWLLLb.............',
+    '.........ddd.......ddd..YYYYWWWWYYYY............',
+    '.........AAa.......AAa..........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH..........Y..................',
+    '.........CCCBBBBBBB.............................',
+    '........CC...SSSSES.............Y...............',
+    '.......kkc..HHSSSS..............................',
+    '......kkc...AAAAAAa.............................',
+    '......kc....ddaaaaAA...gGG......................',
+    '............ddaaaaad..gGG..bLLLLLLWW............',
+    '............CCgGGddd.......bbbbbbbbb............',
+    '............ddaaaddd............................',
+    '............ddd..ddd............................',
+    '...........ddd....ddd...........................',
+    '...........dd......dd...........................',
+    '...........dd......dd...........................',
+    '..........ddd......ddd..........................',
+    '..........AAa......AAa..........................',
+  ]),
+  IDLE_FRAMES[0],
+];
+
+// AIR SLASH (4 frames)
+export const AIR_SLASH_FRAMES: string[][] = [
+  SLASH1_FRAMES[0],
+  SLASH1_FRAMES[1],
+  SLASH4_FRAMES[1],
+  JUMP_FRAMES[1],
+];
+
+// CROUCH SLASH (3 frames)
+export const CROUCH_SLASH_FRAMES: string[][] = [
+  CROUCH_FRAMES[0],
+  frame([
+    '...............HHHH.............................',
+    '...........CCBBBBBBB............................',
+    '..........CC..SSSSES............................',
+    '..........kkcAAAAAAa............................',
+    '.........kkccddaaaAAgGGGWWWWWWWWWWWWWWWWW.......',
+    '........kkc..ddaaaad.....LLLLLLLLLLLLLLLLLL.....',
+    '........kc...CCgGGddd.......bbbbbbbbbbbb........',
+    '.............ddd..ddd...........................',
+    '.............ddd..ddd...........................',
+    '............AAa....AAa..........................',
+  ]),
+  CROUCH_FRAMES[1],
+];
+
+// HURT (2 frames: full proportional height)
+export const HURT_FRAMES: string[][] = [
+  frame([
+    '...........HHHH.................................',
+    '..........HHHHHH................................',
+    '.........BBBBBBB................................',
+    '..........SSSSES................................',
+    '.........HHSSSS.................................',
+    '........CCAAAAAAa...............................',
+    '.......CC.ddaaaAA...............................',
+    '......kkc.ddaaaad...gG..........................',
+    '......kc..CCgGGddd...GbL........................',
+    '.........ddaaadddd.....bWL......................',
+    '.........ddd...ddd..............................',
+    '........ddd.....ddd.............................',
+    '........dd.......dd.............................',
+    '........dd.......dd.............................',
+    '.......ddd.......ddd............................',
+    '.......AAa.......AAa............................',
+  ]),
+  frame([
+    '..........HHHH..................................',
+    '.........HHHHHH.................................',
+    '........BBBBBBB.................................',
+    '.........SSSSES.................................',
+    '........HHSSSS..................................',
+    '.......CCAAAAAAa................................',
+    '......CC.ddaaaAA................................',
+    '.....kkc.ddaaaad....gG..........................',
+    '.....kc..CCgGGddd....GbL........................',
+    '........ddaaadddd......bWL......................',
+    '........ddd...ddd...............................',
+    '.......ddd.....ddd..............................',
+    '.......dd.......dd..............................',
+    '.......dd.......dd..............................',
+    '......ddd.......ddd.............................',
+    '......AAa.......AAa.............................',
+  ]),
+];
+
+// WALL CLIMB (3 frames: gripping cliff wall at col ~20, sword slung diagonally on back)
+export const WALL_CLIMB_FRAMES: string[][] = [
+  // Frame 0: Upper hand reaching high, left knee raised
+  frame([
+    '.........bW......AA.............................',
+    '........bWL..HHHH.a.............................',
+    '.......bWL..HHHHHHSS............................',
+    '......gGW..BBBBBBB.a............................',
+    '.....Gg..CC.SSSSES.a............................',
+    '........CC.HHSSSS.aa............................',
+    '.......kkc.AAAAAAaa.............................',
+    '.......kc..ddaaaAA..............................',
+    '..........kkdaaaadSS............................',
+    '..........kcCCgGGd..............................',
+    '............ddaaadddd...........................',
+    '............dd...ddd.AA.........................',
+    '...........ddd...dd.............................',
+    '...........dd...................................',
+    '...........dd...................................',
+    '..........ddd...................................',
+    '..........AAa...................................',
+  ]),
+  // Frame 1: Steady wall cling / both arms braced on wall
+  frame([
+    '........bW......................................',
+    '.......bWL...HHHH...............................',
+    '......bWL...HHHHHH..............................',
+    '.....gGW...BBBBBBB.AA...........................',
+    '....Gg...CC.SSSSES..SS..........................',
+    '........CC.HHSSSS..aa...........................',
+    '.......kkc.AAAAAAaaa............................',
+    '.......kc..ddaaaAA..............................',
+    '..........kkdaaaad..............................',
+    '..........kcCCgGGd..............................',
+    '............ddaaadd.............................',
+    '............ddd..ddd............................',
+    '...........ddd....ddd...........................',
+    '...........dd......AAa..........................',
+    '...........dd...................................',
+    '..........ddd...................................',
+    '..........AAa...................................',
+  ]),
+  // Frame 2: Opposite arm reaching high, right knee tucked up
+  frame([
+    '.........bW......SS.............................',
+    '........bWL..HHHHa..............................',
+    '.......bWL..HHHHHH..............................',
+    '......gGW..BBBBBBB.AA...........................',
+    '.....Gg..CC.SSSSES..aa..........................',
+    '........CC.HHSSSS..aa...........................',
+    '.......kkc.AAAAAAaaa............................',
+    '.......kc..ddaaaAA..............................',
+    '..........kkdaaaad..............................',
+    '..........kcCCgGGd..............................',
+    '............ddaaadddd...........................',
+    '............ddd...AAa...........................',
+    '............dd..................................',
+    '...........ddd..................................',
+    '...........dd...................................',
+    '..........ddd...................................',
+    '..........AAa...................................',
+  ]),
+];
+
+// --- SHIELD WALK (4 frames: steady armored march with shaded rear leg r/R) ---
+export const SHIELD_WALK_FRAMES: string[][] = [
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.........pP..................',
+    '..........CCBBBBBBB........ppPP.................',
+    '.........CC..SSSSES........ppPP.................',
+    '........kkc.HHSSSS.........ppPP.................',
+    '.......kkc..AAAAAAaa......gppPP.................',
+    '......kkc...ddaaaaAA......gppPP.................',
+    '......kc....ddaaaaad.......ppPP.................',
+    '............CCgGGddd.......ppPP.................',
+    '............rraaaddd.......ppPP.................',
+    '...........rrr....ddd.......pP..................',
+    '..........rrr......ddd..........................',
+    '..........rr........dd..........................',
+    '.........rrr........ddd.........................',
+    '.........RRr........AAa.........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.........pP..................',
+    '.........CCCBBBBBBB........ppPP.................',
+    '........CC...SSSSES........ppPP.................',
+    '.......kkc..HHSSSS.........ppPP.................',
+    '......kkc...AAAAAAaa......gppPP.................',
+    '......kc....ddaaaaAA......gppPP.................',
+    '............ddaaaaad.......ppPP.................',
+    '............CCgGGddd.......ppPP.................',
+    '............rraaaddd.......ppPP.................',
+    '.............rrr.ddd........pP..................',
+    '.............rr...dd............................',
+    '.............rr...dd............................',
+    '............rrr...ddd...........................',
+    '............RRr...AAa...........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.........pP..................',
+    '........CCCCBBBBBBB........ppPP.................',
+    '.......CC....SSSSES........ppPP.................',
+    '......kkc...HHSSSS.........ppPP.................',
+    '......kkc...AAAAAAaa......gppPP.................',
+    '......kc....ddaaaaAA......gppPP.................',
+    '............ddaaaaad.......ppPP.................',
+    '............CCgGGddd.......ppPP.................',
+    '............ddaaarrr.......ppPP.................',
+    '...........ddd....rrr.......pP..................',
+    '..........ddd......rrr..........................',
+    '..........dd........rr..........................',
+    '.........ddd........rrr.........................',
+    '.........AAa........RRr.........................',
+  ]),
+  frame([
+    '..............HHHH..............................',
+    '.............HHHHHH.........pP..................',
+    '.........CCCBBBBBBB........ppPP.................',
+    '........CC...SSSSES........ppPP.................',
+    '.......kkc..HHSSSS.........ppPP.................',
+    '......kkc...AAAAAAaa......gppPP.................',
+    '......kc....ddaaaaAA......gppPP.................',
+    '............ddaaaaad.......ppPP.................',
+    '............CCgGGddd.......ppPP.................',
+    '............ddaaarrr.......ppPP.................',
+    '.............ddd.rrr........pP..................',
+    '.............dd...rr............................',
+    '.............dd...rr............................',
+    '............ddd...rrr...........................',
+    '............AAa...RRr...........................',
+  ]),
+];
+
+// --- SHIELD CROUCH OVERHEAD (2 frames: low ducking guard with shield raised horizontally overhead) ---
+export const SHIELD_CROUCH_UP_FRAMES: string[][] = [
+  frame([
+    '..........PPPPPPPPPPPP..........................',
+    '.........pppppppppppppp.........................',
+    '...........gGG....GGg...........................',
+    '............aHHHHHHa............................',
+    '.........CC..BBBBBB.............................',
+    '........kkc..SSSSES.............................',
+    '.......kkc..AAAAAAa........bWL..................',
+    '.......kc...ddaaaAA.......bWL...................',
+    '............CCgGGddd......gGW...................',
+    '............ddd..ddd.....Gg.....................',
+    '............ddd..ddd............................',
+    '...........AAa....AAa...........................',
+  ]),
+  frame([
+    '.........WWPPPPPPPPPPWW.........................',
+    '........WWWWppppppppWWWW........................',
+    '.........ppgGG....GGgpp.........................',
+    '............aHHHHHHa............................',
+    '........CCC..BBBBBB.............................',
+    '.......kkc...SSSSES.............................',
+    '......kkc...AAAAAAa........bLL..................',
+    '......kc....ddaaaAA.......bWL...................',
+    '............CCgGGddd......gGW...................',
+    '............ddd..ddd.....Gg.....................',
+    '............ddd..ddd............................',
+    '...........AAa....AAa...........................',
+  ]),
+];
+
+// --- DEFEAT KNEEL (5 frames: stagger -> plant sword -> drop to knee -> head bowed resting on hilt -> slow weak breath) ---
+export const DEFEAT_KNEEL_FRAMES: string[][] = [
+  // Frame 0: Staggering forward, sword angled down toward earth
+  frame([
+    '...............HHHH.............................',
+    '..............HHHHHH............................',
+    '.........CCC.BBBBBBB............................',
+    '........CC....SSSSES............................',
+    '.............HHSSSS.............................',
+    '..........cccAAAAAAa............................',
+    '.........kkc.ddaaaAA............................',
+    '........kkc..ddaaaaA..gG........................',
+    '........kc...CCgGGddd.GWL.......................',
+    '............ddaaadddd..bWL......................',
+    '...........ddd...ddd....bWL.....................',
+    '..........ddd.....ddd....bL.....................',
+    '..........dd.......dd.....b.....................',
+    '.........ddd.......ddd..........................',
+    '.........AAa.......AAa..........................',
+  ]),
+  // Frame 1: Dropping onto right knee while driving the Relic Sword vertically into the ground
+  frame([
+    '.....................gGGg.......................',
+    '..............HHHH....GW........................',
+    '.............HHHHHH..gWL........................',
+    '.........CCCBBBBBBB.SWL.........................',
+    '........CC...SSSSES.aWL.........................',
+    '.......kkc..HHSSSS..bWL.........................',
+    '......kkc...AAAAAAa.bWL.........................',
+    '......kc....ddaaaaAAbWL.........................',
+    '...........kkdaaaaddbWL.........................',
+    '...........kcCCgGGdd.WL.........................',
+    '.............ddaaadd.WL.........................',
+    '............ddd..ddd.WL.........................',
+    '..........AAadd...AAaWL.........................',
+  ]),
+  // Frame 2: Bowing head low onto both hands gripping the sword crossguard
+  frame([
+    '.....................gGGg.......................',
+    '.....................gGWg.......................',
+    '...............HHHH..SSWL.......................',
+    '..............HHHHHHSSaWL.......................',
+    '..........CCCBBBBBBBaa.WL.......................',
+    '.........CC..SSSSSS.a..WL.......................',
+    '........kkc.HHSSSS.....WL.......................',
+    '.......kkc..AAAAAAa....WL.......................',
+    '......kkc...ddaaaaAA...WL.......................',
+    '......kc....CCgGGddd...WL.......................',
+    '...........ddd..dddd...WL.......................',
+    '.........AAadd...AAa...WL.......................',
+  ]),
+  // Frame 3: Deeply bowed in defeat, resting weight on planted sword, cloak draped behind
+  frame([
+    '.....................gGGg.......................',
+    '.....................gGWg.......................',
+    '.....................SSWL.......................',
+    '................HHHHSSaWL.......................',
+    '...............HHHHHH..WL.......................',
+    '..........CCCCBBBBBBB..WL.......................',
+    '.........kkcc..SSSSSS..WL.......................',
+    '........kkcc..AAAAAAa..WL.......................',
+    '.......kkc....ddaaaaAA.WL.......................',
+    '.......kc.....CCgGGddd.WL.......................',
+    '............dddd..dddd.WL.......................',
+    '..........AAadd....AAa.WL.......................',
+  ]),
+  // Frame 4: Subtle weak exhalation & gentle cloak sway while leaning on the sword
+  frame([
+    '.....................gGGg.......................',
+    '.....................gGWg.......................',
+    '.....................SSWL.......................',
+    '................HHHHSSaWL.......................',
+    '.........CCC...HHHHHH..WL.......................',
+    '........kkcc.BBBBBBB...WL.......................',
+    '.......kkcc...SSSSSS...WL.......................',
+    '.......kkc....AAAAAAa..WL.......................',
+    '......kc......ddaaaaAA.WL.......................',
+    '..............CCgGGddd.WL.......................',
+    '............dddd..dddd.WL.......................',
+    '..........AAadd....AAa.WL.......................',
+  ]),
+];
