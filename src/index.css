@@ -3,6 +3,7 @@
 @theme {
   --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-navy-deep: #0f1435;
   --color-navy-primary: #191f4c;
@@ -315,13 +316,96 @@ html[data-perf="lite"] .sheen-overlay::after {
   background: radial-gradient(circle at 50% 42%, rgba(66, 209, 229, 0.12), transparent 68%);
 }
 
+/* Crisp Pixel-Art Rendering & 16-bit Retro RPG Speech Bubble */
+.pixel-sprite {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@keyframes companion-bubble-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes retro-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.retro-bubble-16bit {
+  font-family: var(--font-pixel);
+  background: linear-gradient(180deg, #1b2a5e 0%, #10173a 62%, #0a0f28 100%);
+  border-radius: 0;
+  box-shadow:
+    0 -2px 0 0 #94a3b8,
+    0 2px 0 0 #94a3b8,
+    -2px 0 0 0 #94a3b8,
+    2px 0 0 0 #94a3b8,
+    0 -4px 0 0 #050817,
+    0 4px 0 0 #050817,
+    -4px 0 0 0 #050817,
+    4px 0 0 0 #050817,
+    -2px -2px 0 0 #050817,
+    2px -2px 0 0 #050817,
+    -2px 2px 0 0 #050817,
+    2px 2px 0 0 #050817,
+    inset 0 2px 0 0 rgba(125, 211, 252, 0.28),
+    inset 0 -2px 0 0 rgba(5, 8, 23, 0.72),
+    0 10px 22px rgba(4, 7, 20, 0.78);
+  animation: companion-bubble-in 160ms steps(4, end) both;
+}
+
+.retro-bubble-16bit[data-quest="true"] {
+  background: linear-gradient(180deg, #272b66 0%, #15173d 62%, #0c0e26 100%);
+  box-shadow:
+    0 -2px 0 0 #fde047,
+    0 2px 0 0 #fde047,
+    -2px 0 0 0 #fde047,
+    2px 0 0 0 #fde047,
+    0 -4px 0 0 #050817,
+    0 4px 0 0 #050817,
+    -4px 0 0 0 #050817,
+    4px 0 0 0 #050817,
+    -2px -2px 0 0 #050817,
+    2px -2px 0 0 #050817,
+    -2px 2px 0 0 #050817,
+    2px 2px 0 0 #050817,
+    inset 0 2px 0 0 rgba(253, 224, 71, 0.28),
+    inset 0 -2px 0 0 rgba(5, 8, 23, 0.75),
+    0 12px 26px rgba(4, 7, 20, 0.84);
+}
+
+.retro-text-shadow {
+  text-shadow: 1px 1px 0 #050817;
+}
+
+.retro-cursor-blink {
+  animation: retro-cursor-blink 900ms steps(2, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .sheen-overlay:hover::after,
-  .moment-skeleton::after {
+  .moment-skeleton::after,
+  .retro-bubble-16bit,
+  .retro-cursor-blink {
     animation: none !important;
   }
 

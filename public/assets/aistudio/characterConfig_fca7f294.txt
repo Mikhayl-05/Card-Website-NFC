@@ -1,0 +1,157 @@
+import {CharacterStyle, TouchHudConfig, WeaponId} from '../types';
+import {ERYNDOR_CONFIG} from './eryndorConfig';
+import {KNIGHT_CONFIG} from './knightConfig';
+
+export interface WeaponPreset {
+  id: WeaponId;
+  name: string;
+  subtitle: string;
+  skillName: string;
+  skillDesc: string;
+  damageMult: number;
+  swingDurationMult: number;
+  reachBonus: number;
+  staggerMult: number;
+  dashCooldownMult: number;
+  /** Tambahan energi Jurus setiap serangan mengenai Naga (penuh = 100). */
+  skillChargePerHit: number;
+  skillStaminaCost: number;
+  bladeCore: string;
+  bladeMid: string;
+  bladeGlow: string;
+  accentHex: string;
+}
+
+export const WEAPON_CONFIGS: Record<WeaponId, WeaponPreset> = {
+  relic_cyan: {
+    id: 'relic_cyan',
+    name: 'Pedang Pusaka Cyan',
+    subtitle: 'Seimbang · Gelombang Cahaya',
+    skillName: 'Tebasan Gelombang Pusaka',
+    skillDesc: 'Melepaskan dua gelombang tebasan cahaya menembus musuh & memutus segel.',
+    damageMult: 1.0,
+    swingDurationMult: 1.0,
+    reachBonus: 0,
+    staggerMult: 1.0,
+    dashCooldownMult: 1.0,
+    skillChargePerHit: 20,
+    skillStaminaCost: 16,
+    bladeCore: '#f8fafc',
+    bladeMid: '#7dd3fc',
+    bladeGlow: '#38bdf8',
+    accentHex: '#38bdf8',
+  },
+  inferno_cleaver: {
+    id: 'inferno_cleaver',
+    name: 'Golok Api Neraka',
+    subtitle: 'Berat · Penghancur Stagger',
+    skillName: 'Hantaman Magma Membara',
+    skillDesc: 'Menghantam tanah dan memicu dua gelombang lahar penghancur pertahanan Naga.',
+    damageMult: 1.26,
+    swingDurationMult: 1.18,
+    reachBonus: 8,
+    staggerMult: 1.38,
+    dashCooldownMult: 1.12,
+    skillChargePerHit: 25,
+    skillStaminaCost: 22,
+    bladeCore: '#fef9c3',
+    bladeMid: '#fb923c',
+    bladeGlow: '#dc2626',
+    accentHex: '#fb923c',
+  },
+  tempest_edge: {
+    id: 'tempest_edge',
+    name: 'Pedang Kembar Kilat',
+    subtitle: 'Cepat · Lincah & Berantai',
+    skillName: 'Kilatan Badai Pedang',
+    skillDesc: 'Menerjang cepat dengan kebal sesaat sambil menembakkan tiga bilah angin.',
+    damageMult: 0.85,
+    swingDurationMult: 0.76,
+    reachBonus: 4,
+    staggerMult: 0.88,
+    dashCooldownMult: 0.72,
+    skillChargePerHit: 17,
+    skillStaminaCost: 14,
+    bladeCore: '#ecfeff',
+    bladeMid: '#34d399',
+    bladeGlow: '#059669',
+    accentHex: '#34d399',
+  },
+};
+
+export const DEFAULT_TOUCH_HUD_CONFIG: TouchHudConfig = {
+  handedness: 'standard',
+  scale: 'medium',
+  bottomOffset: 24,
+  opacity: 0.96,
+};
+
+export interface CharacterPreset {
+  id: CharacterStyle;
+  name: string;
+  title: string;
+  subtitle: string;
+  accentHex: string;
+}
+
+export interface CharacterBalanceConfig {
+  preset: CharacterPreset;
+  maxHp: number;
+  startingHp: number;
+  maxArmor: number;
+  startingArmor: number;
+  maxSkillCharge: number;
+  maxStamina: number;
+  maxFury: number;
+  overdriveDurationSec: number;
+  spawnX: number;
+  movement: {
+    groundRunSpeed: number;
+    airMoveSpeed: number;
+    crouchSpeed: number;
+    shieldWalkSpeed: number;
+    shieldCrouchSpeed: number;
+    dashSpeed: number;
+    dashCooldownSec: number;
+    dashStaminaCost: number;
+    jumpVelocity: number;
+    doubleJumpVelocity: number;
+  };
+  attackDamage: Record<string, number>;
+  multipliers: {
+    headOrFinisherCrit: number;
+    plungeOnHead: number;
+    wallAmbushPlunge: number;
+    overdrive: number;
+    staggeredBossBonus: number;
+  };
+  parry: {
+    frontWindowSec: number;
+    overheadWindowSec: number;
+    staminaReward: number;
+  };
+}
+
+export {KNIGHT_CONFIG} from './knightConfig';
+export {ERYNDOR_CONFIG} from './eryndorConfig';
+
+export const CHARACTER_CONFIGS: Record<CharacterStyle, CharacterPreset> = {
+  knight: KNIGHT_CONFIG.preset,
+  eryndor: ERYNDOR_CONFIG.preset,
+};
+
+export function getCharacterConfig(style: CharacterStyle): CharacterBalanceConfig {
+  return style === 'eryndor' ? ERYNDOR_CONFIG : KNIGHT_CONFIG;
+}
+
+/**
+ * Konfigurasi default & fallback kompatibilitas.
+ * Untuk mengubah stat per karakter secara terpisah, edit:
+ * - src/game/config/knightConfig.ts (Kesatria Baja)
+ * - src/game/config/eryndorConfig.ts (Eryndor)
+ */
+export const PLAYER_CONFIG = {
+  ...KNIGHT_CONFIG,
+  defaultCharacterStyle: 'knight' as CharacterStyle,
+  defaultWeaponId: 'relic_cyan' as WeaponId,
+} as const;

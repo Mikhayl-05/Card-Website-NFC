@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { PROFILE_CONFIG } from './config/profile';
 import { UI_COPY } from './config/i18n';
@@ -17,12 +17,29 @@ const DesktopScrollProgress = lazy(() =>
   }))
 );
 const QrProfileModal = lazy(() => import('./components/QrProfileModal'));
+const SecretCompanion = lazy(() => import('./components/SecretCompanion'));
 
 export default function App() {
   const { mode, isFinePointer, isMobileMode, isLiteMode, prefersReduced } =
     usePerformanceMode();
   const [qrOpen, setQrOpen] = useState(false);
   const [qrMounted, setQrMounted] = useState(false);
+  const [companionReady, setCompanionReady] = useState(false);
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (win.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(() => setCompanionReady(true), { timeout: 600 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+
+    const timer = window.setTimeout(() => setCompanionReady(true), 280);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleOpenQr = useCallback(() => {
     setQrMounted(true);
@@ -84,26 +101,34 @@ export default function App() {
               </div>
             </main>
 
-            <m.footer
-              initial={disableFooterMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 border-t border-[#5B95B5]/15 pt-5 pb-2"
-            >
-              <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-                <p className="text-aqua-shimmer text-[11px] font-semibold tracking-[0.16em]">
-                  {t.footer.tagline}
-                </p>
-                <div className="flex items-center gap-2 text-xs text-[#DED2D6]/60">
-                  <span>
-                    © {PROFILE_CONFIG.footerYear} {PROFILE_CONFIG.displayName}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{PROFILE_CONFIG.cardDomain}</span>
+            <div className="relative mt-12">
+              {companionReady && (
+                <Suspense fallback={null}>
+                  <SecretCompanion isModalOpen={qrOpen} />
+                </Suspense>
+              )}
+
+              <m.footer
+                initial={disableFooterMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="border-t border-[#5B95B5]/15 pt-5 pb-2"
+              >
+                <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
+                  <p className="text-aqua-shimmer text-[11px] font-semibold tracking-[0.16em]">
+                    {t.footer.tagline}
+                  </p>
+                  <div className="flex items-center gap-2 text-xs text-[#DED2D6]/60">
+                    <span>
+                      © {PROFILE_CONFIG.footerYear} {PROFILE_CONFIG.displayName}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{PROFILE_CONFIG.cardDomain}</span>
+                  </div>
                 </div>
-              </div>
-            </m.footer>
+              </m.footer>
+            </div>
           </div>
 
           {qrMounted && (
