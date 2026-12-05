@@ -1,14 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
-import { useFinePointer } from './MotionPrimitives';
+import React, { useEffect, useRef, useState } from 'react';
+import { m, useMotionValue, useSpring } from 'motion/react';
+import { usePerformanceMode } from '../utils/performance';
 
 type CursorMode = 'default' | 'interactive' | 'featured' | 'avatar';
 
-export function CursorSpotlight() {
-  const isFinePointer = useFinePointer();
-  const prefersReduced = useReducedMotion();
-  const active = isFinePointer && !prefersReduced;
-
+function CursorSpotlightInner() {
   const cursorX = useMotionValue(-120);
   const cursorY = useMotionValue(-120);
 
@@ -21,31 +17,42 @@ export function CursorSpotlight() {
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
+  const visibleRef = useRef(false);
+  const modeRef = useRef<CursorMode>('default');
 
   useEffect(() => {
-    if (!active) return;
-
     const handleMove = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-      setVisible(true);
+
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
 
       const target = e.target as HTMLElement | null;
       const cursorZone = target?.closest('[data-cursor]')?.getAttribute('data-cursor');
-      if (cursorZone === 'featured') {
-        setMode('featured');
-      } else if (cursorZone === 'avatar') {
-        setMode('avatar');
-      } else if (target?.closest('a, button')) {
-        setMode('interactive');
-      } else {
-        setMode('default');
+      const nextMode: CursorMode =
+        cursorZone === 'featured'
+          ? 'featured'
+          : cursorZone === 'avatar'
+          ? 'avatar'
+          : target?.closest('a, button')
+          ? 'interactive'
+          : 'default';
+
+      if (nextMode !== modeRef.current) {
+        modeRef.current = nextMode;
+        setMode(nextMode);
       }
     };
 
     const handleDown = () => setPressed(true);
     const handleUp = () => setPressed(false);
-    const handleLeave = () => setVisible(false);
+    const handleLeave = () => {
+      visibleRef.current = false;
+      setVisible(false);
+    };
 
     window.addEventListener('mousemove', handleMove, { passive: true });
     window.addEventListener('mousedown', handleDown, { passive: true });
@@ -58,21 +65,19 @@ export function CursorSpotlight() {
       window.removeEventListener('mouseup', handleUp);
       document.removeEventListener('mouseleave', handleLeave);
     };
-  }, [active, cursorX, cursorY]);
-
-  if (!active) return null;
+  }, [cursorX, cursorY]);
 
   const ringSize =
     mode === 'featured' ? 48 : mode === 'avatar' ? 44 : mode === 'interactive' ? 38 : 26;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
-      {/* Ambient cursor-following Navy-Aqua radial light */}
-      <motion.div
-        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+      {/* Ambient cursor-following Navy-Aqua radial light (GPU translate via x/y) */}
+      <m.div
+        className="absolute left-0 top-0 -ml-[220px] -mt-[220px] rounded-full"
         style={{
-          left: glowX,
-          top: glowY,
+          x: glowX,
+          y: glowY,
           width: 440,
           height: 440,
           background:
@@ -82,12 +87,12 @@ export function CursorSpotlight() {
         transition={{ duration: 0.25 }}
       />
 
-      {/* Contextual Aqua Glass follower ring */}
-      <motion.div
-        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border backdrop-blur-[1px]"
+      {/* Contextual Aqua follower ring (GPU translate, no expensive backdrop-blur on moving cursor) */}
+      <m.div
+        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border"
         style={{
-          left: ringX,
-          top: ringY,
+          x: ringX,
+          y: ringY,
           borderColor:
             mode === 'featured'
               ? 'rgba(66, 209, 229, 0.72)'
@@ -111,9 +116,9 @@ export function CursorSpotlight() {
       />
 
       {/* Crisp center reticle dot */}
-      <motion.div
-        className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#42D1E5]"
-        style={{ left: cursorX, top: cursorY }}
+      <m.div
+        className="absolute left-0 top-0 -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-[#42D1E5]"
+        style={{ x: cursorX, y: cursorY }}
         animate={{
           scale: pressed ? 1.6 : mode === 'default' ? 1 : 0.65,
           opacity: visible ? 0.9 : 0,
@@ -123,3 +128,13 @@ export function CursorSpotlight() {
     </div>
   );
 }
+
+export function CursorSpotlight() {
+  const { mode, isFinePointer, prefersReduced } = usePerformanceMode();
+  if (mode !== 'desktop' || !isFinePointer || prefersReduced) {
+    return null;
+  }
+  return <CursorSpotlightInner />;
+}
+
+export default CursorSpotlight;

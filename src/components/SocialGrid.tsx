@@ -1,9 +1,10 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { memo } from 'react';
+import { m } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { SocialLinkItem } from '../config/profile';
 import { SocialPlatformIcon } from './SocialIcons';
 import { TiltSpotlightCard } from './MotionPrimitives';
+import { usePerformanceMode } from '../utils/performance';
 
 interface SocialGridProps {
   links: SocialLinkItem[];
@@ -20,33 +21,34 @@ function getSpotlightTint(hex: string): string {
   }
 }
 
-export function SocialGrid({ links }: SocialGridProps) {
-  const prefersReduced = useReducedMotion();
+export const SocialGrid = memo(function SocialGrid({ links }: SocialGridProps) {
+  const { isMobileMode, isLiteMode, prefersReduced } = usePerformanceMode();
+  const disableReveal = prefersReduced || isLiteMode || isMobileMode;
 
   return (
     <section aria-label="Social profiles">
-      <motion.div
-        initial={prefersReduced ? false : { opacity: 0, x: -12, filter: 'blur(4px)' }}
-        whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      <m.div
+        initial={disableReveal ? false : { opacity: 0, x: -10 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: isMobileMode ? 0.28 : 0.38, ease: [0.16, 1, 0.3, 1] }}
         className="mb-2.5 flex items-center justify-between px-1"
       >
         <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-[#5B95B5]">
           Social Channels
         </h2>
-      </motion.div>
+      </m.div>
 
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
         {links.map((item, idx) => (
-          <motion.div
+          <m.div
             key={item.id}
-            initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.94, filter: 'blur(6px)' }}
-            whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            viewport={{ once: true, amount: 0.15 }}
+            initial={disableReveal ? false : { opacity: 0, y: isMobileMode ? 12 : 20, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.12 }}
             transition={{
-              duration: 0.5,
-              delay: idx * 0.08,
+              duration: isMobileMode ? 0.3 : 0.44,
+              delay: isMobileMode ? idx * 0.04 : idx * 0.07,
               ease: [0.16, 1, 0.3, 1],
             }}
           >
@@ -61,14 +63,18 @@ export function SocialGrid({ links }: SocialGridProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${item.label} (${item.handle})`}
-                className="group relative flex min-h-[88px] flex-col justify-between overflow-hidden rounded-2xl p-3.5 sm:p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
+                className="group relative flex min-h-[88px] flex-col justify-between overflow-hidden rounded-2xl p-3 sm:p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
               >
-                {/* Subtle platform accent glow on hover */}
-                <div
-                  className="pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-0 blur-xl transition-opacity duration-200 group-hover:opacity-40"
-                  style={{ backgroundColor: item.accentColor }}
-                  aria-hidden="true"
-                />
+                {/* Subtle platform accent glow on desktop hover (zero blur filter) */}
+                {!isMobileMode && (
+                  <div
+                    className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-45"
+                    style={{
+                      background: `radial-gradient(circle, ${item.accentColor} 0%, transparent 70%)`,
+                    }}
+                    aria-hidden="true"
+                  />
+                )}
 
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <span
@@ -98,9 +104,9 @@ export function SocialGrid({ links }: SocialGridProps) {
                 </div>
               </a>
             </TiltSpotlightCard>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </section>
   );
-}
+});

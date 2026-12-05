@@ -179,6 +179,84 @@
   animation: shimmer-text 7s ease-in-out infinite;
 }
 
+/* Mobile & Adaptive Performance Mode: eliminate stacked backdrop-filter & continuous paint animations */
+@media (hover: none), (max-width: 767px) {
+  .glass-surface {
+    background: linear-gradient(
+      145deg,
+      rgba(38, 66, 98, 0.68) 0%,
+      rgba(24, 31, 74, 0.84) 55%,
+      rgba(17, 23, 58, 0.9) 100%
+    );
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 12px 28px -12px rgba(7, 10, 28, 0.68),
+      inset 0 1px 0 0 rgba(222, 210, 214, 0.14);
+  }
+
+  .glass-tile {
+    background: linear-gradient(
+      155deg,
+      rgba(44, 96, 134, 0.34) 0%,
+      rgba(22, 29, 70, 0.82) 100%
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 8px 20px -10px rgba(7, 10, 28, 0.55),
+      inset 0 1px 0 0 rgba(222, 210, 214, 0.1);
+  }
+
+  .glass-featured {
+    background: linear-gradient(
+      135deg,
+      rgba(48, 108, 146, 0.44) 0%,
+      rgba(36, 65, 96, 0.52) 45%,
+      rgba(21, 28, 68, 0.86) 100%
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 14px 30px -12px rgba(6, 9, 26, 0.7),
+      inset 0 1px 0 0 rgba(222, 210, 214, 0.2);
+  }
+
+  .sheen-overlay::after {
+    display: none;
+  }
+
+  .text-aqua-shimmer {
+    animation: none;
+    background-position: 35% 50%;
+  }
+}
+
+html[data-perf="mobile"] .glass-tile,
+html[data-perf="mobile"] .glass-featured,
+html[data-perf="lite"] .glass-surface,
+html[data-perf="lite"] .glass-tile,
+html[data-perf="lite"] .glass-featured {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-perf="lite"] .glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(38, 66, 98, 0.78) 0%,
+    rgba(24, 31, 74, 0.9) 55%,
+    rgba(17, 23, 58, 0.94) 100%
+  );
+}
+
+html[data-perf="mobile"] .text-aqua-shimmer,
+html[data-perf="lite"] .text-aqua-shimmer {
+  animation: none;
+  background-position: 35% 50%;
+}
+
+html[data-perf="lite"] .sheen-overlay::after {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

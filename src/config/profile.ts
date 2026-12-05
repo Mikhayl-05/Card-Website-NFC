@@ -28,6 +28,7 @@ export interface ProfileConfig {
   shortBio: string;
   signatureQuote: string;
   avatarSrc: string;
+  avatarWebpSrc: string;
   avatarFallbackSrc: string;
   featuredLink: FeaturedLinkItem;
   socialLinks: SocialLinkItem[];
@@ -69,6 +70,7 @@ export const PROFILE_CONFIG: ProfileConfig = {
     'Kartu identitas digital pribadi dari kartu NFC-ku untuk terhubung langsung ke portofolio, media sosial, email, dan kontak pribadiku.',
   signatureQuote: 'Je ne porte pas le ciel, je porte ma curiosité.',
   avatarSrc: '/avatar.jpg',
+  avatarWebpSrc: '/avatar.webp',
   avatarFallbackSrc: 'https://avatars.githubusercontent.com/u/228050821?v=4',
   featuredLink: {
     title: 'Interactive Portfolio',

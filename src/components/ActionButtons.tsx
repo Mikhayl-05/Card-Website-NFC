@@ -1,34 +1,47 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
+import { m, AnimatePresence } from 'motion/react';
 import { Check, Download, ArrowUpRight, Mail } from 'lucide-react';
 import type { ProfileConfig } from '../config/profile';
 import { downloadVCard } from '../utils/vcard';
 import { WhatsAppIcon } from './SocialIcons';
 import { MagneticItem, TiltSpotlightCard } from './MotionPrimitives';
+import { usePerformanceMode } from '../utils/performance';
 
 interface ActionButtonsProps {
   profile: ProfileConfig;
 }
 
-export function ActionButtons({ profile }: ActionButtonsProps) {
+export const ActionButtons = memo(function ActionButtons({ profile }: ActionButtonsProps) {
   const [saved, setSaved] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
-  const prefersReduced = useReducedMotion();
+  const timerRef = useRef<number>(0);
+  const { isMobileMode, isLiteMode, prefersReduced } = usePerformanceMode();
 
-  const handleSaveContact = () => {
+  useEffect(() => {
+    return () => window.clearTimeout(timerRef.current);
+  }, []);
+
+  const handleSaveContact = useCallback(() => {
     downloadVCard(profile);
     setSaved(true);
     setRippleKey((k) => k + 1);
-    window.setTimeout(() => setSaved(false), 2600);
-  };
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setSaved(false), 2600);
+  }, [profile]);
+
+  const disableReveal = prefersReduced || isLiteMode || isMobileMode;
 
   return (
-    <motion.section
+    <m.section
       aria-label="Direct contact actions"
-      initial={prefersReduced ? false : { opacity: 0, y: 24, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.54, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+      initial={disableReveal ? false : { opacity: 0, y: isMobileMode ? 12 : 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration: isMobileMode ? 0.3 : 0.48,
+        delay: isMobileMode ? 0.03 : 0.06,
+        ease: [0.16, 1, 0.3, 1],
+      }}
       className="space-y-3"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -103,24 +116,24 @@ export function ActionButtons({ profile }: ActionButtonsProps) {
 
       {/* Save Contact (.vcf) Primary Magnetic Action */}
       <MagneticItem strength={4}>
-        <motion.button
+        <m.button
           type="button"
           onClick={handleSaveContact}
-          whileHover={prefersReduced ? undefined : { y: -2, scale: 1.006 }}
+          whileHover={disableReveal || isMobileMode ? undefined : { y: -2, scale: 1.006 }}
           whileTap={prefersReduced ? undefined : { scale: 0.98 }}
           transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-          className="sheen-overlay group relative flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#42D1E5]/75 bg-gradient-to-r from-[#42D1E5] via-[#50C5D8] to-[#5B95B5] px-4 py-3.5 text-[#0F1435] shadow-[0_14px_34px_-12px_rgba(66,209,229,0.58)] hover:shadow-[0_18px_42px_-10px_rgba(66,209,229,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
+          className="sheen-overlay group relative flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#42D1E5]/75 bg-gradient-to-r from-[#42D1E5] via-[#50C5D8] to-[#5B95B5] px-4 py-3.5 text-[#0F1435] shadow-[0_14px_30px_-12px_rgba(66,209,229,0.52)] hover:shadow-[0_18px_40px_-10px_rgba(66,209,229,0.68)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
         >
           {/* Click Ripple Wave */}
           <AnimatePresence>
             {rippleKey > 0 && !prefersReduced && (
-              <motion.span
+              <m.span
                 key={rippleKey}
                 aria-hidden="true"
                 initial={{ scale: 0.1, opacity: 0.5 }}
                 animate={{ scale: 3.2, opacity: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/45"
               />
             )}
@@ -130,7 +143,7 @@ export function ActionButtons({ profile }: ActionButtonsProps) {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F1435]/12 text-[#0F1435]">
               <AnimatePresence mode="wait" initial={false}>
                 {saved ? (
-                  <motion.span
+                  <m.span
                     key="check"
                     initial={prefersReduced ? false : { scale: 0.5, rotate: -20, opacity: 0 }}
                     animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -138,9 +151,9 @@ export function ActionButtons({ profile }: ActionButtonsProps) {
                     transition={{ type: 'spring', stiffness: 450, damping: 22 }}
                   >
                     <Check className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </motion.span>
+                  </m.span>
                 ) : (
-                  <motion.span
+                  <m.span
                     key="download"
                     initial={prefersReduced ? false : { y: -4, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -149,7 +162,7 @@ export function ActionButtons({ profile }: ActionButtonsProps) {
                     className="transition-transform duration-200 group-hover:translate-y-0.5"
                   >
                     <Download className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </motion.span>
+                  </m.span>
                 )}
               </AnimatePresence>
             </span>
@@ -167,8 +180,8 @@ export function ActionButtons({ profile }: ActionButtonsProps) {
           <span className="relative z-10 text-xs font-semibold tracking-wide text-[#0F1435]/80 whitespace-nowrap shrink-0">
             {saved ? 'Done' : '.VCF'}
           </span>
-        </motion.button>
+        </m.button>
       </MagneticItem>
-    </motion.section>
+    </m.section>
   );
-}
+});
