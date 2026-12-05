@@ -1,11 +1,10 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ImageOff, Loader2, Pause, Play, VideoOff } from 'lucide-react';
 import type { PersonalMomentItem } from '../config/moments';
-import type { Language, Translations } from '../config/i18n';
+import type { Translations } from '../config/i18n';
 
 interface MomentMediaItemProps {
   item: PersonalMomentItem;
-  language: Language;
   isActive: boolean;
   isCardFlipped: boolean;
   shouldLoad: boolean;
@@ -17,7 +16,6 @@ type MediaLoadStatus = 'loading' | 'ready' | 'error';
 
 export const MomentMediaItem = memo(function MomentMediaItem({
   item,
-  language,
   isActive,
   isCardFlipped,
   shouldLoad,
@@ -32,7 +30,7 @@ export const MomentMediaItem = memo(function MomentMediaItem({
   const imgRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const altText = item.alt[language];
+  const altText = item.alt;
   const hasPoster = item.type === 'video' && Boolean(item.poster);
 
   // Reset independent status if item source changes

@@ -1,12 +1,11 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PERSONAL_MOMENTS, type PersonalMomentItem } from '../config/moments';
-import type { Language, Translations } from '../config/i18n';
+import type { Translations } from '../config/i18n';
 import { MomentMediaItem } from './MomentMediaItem';
 import { usePerformanceMode } from '../utils/performance';
 
 interface PersonalMomentsGalleryProps {
   items?: PersonalMomentItem[];
-  language: Language;
   isCardFlipped: boolean;
   hasActivated: boolean;
   t: Translations['identity'];
@@ -21,7 +20,6 @@ interface TrackSlide {
 
 export const PersonalMomentsGallery = memo(function PersonalMomentsGallery({
   items = PERSONAL_MOMENTS,
-  language,
   isCardFlipped,
   hasActivated,
   t,
@@ -357,7 +355,6 @@ export const PersonalMomentsGallery = memo(function PersonalMomentsGallery({
                   >
                     <MomentMediaItem
                       item={slide.item}
-                      language={language}
                       isActive={slotIdx === trackIndex}
                       isCardFlipped={isCardFlipped}
                       shouldLoad={shouldLoad}

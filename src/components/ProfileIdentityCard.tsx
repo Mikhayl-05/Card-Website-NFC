@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useState, useCallback, useRef, memo } from 'reac
 import { m, AnimatePresence } from 'motion/react';
 import { QrCode } from 'lucide-react';
 import type { ProfileConfig } from '../config/profile';
-import type { Language, Translations } from '../config/i18n';
+import type { Translations } from '../config/i18n';
 import { TiltSpotlightCard, SplitCharacters, ScrollReveal } from './MotionPrimitives';
 import { usePerformanceMode } from '../utils/performance';
 
@@ -10,14 +10,12 @@ const LazyPersonalMomentsGallery = lazy(() => import('./PersonalMomentsGallery')
 
 interface ProfileIdentityCardProps {
   profile: ProfileConfig;
-  language: Language;
   t: Translations['identity'];
   onOpenQr: () => void;
 }
 
 export const ProfileIdentityCard = memo(function ProfileIdentityCard({
   profile,
-  language,
   t,
   onOpenQr,
 }: ProfileIdentityCardProps) {
@@ -247,7 +245,7 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
                   <span>{profile.location}</span>
                 </m.div>
 
-                {/* Universal Bio (localized ID/EN) */}
+                {/* Deskripsi singkat (Bahasa Indonesia) */}
                 <m.p
                   initial={disableMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -326,7 +324,6 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
                     }
                   >
                     <LazyPersonalMomentsGallery
-                      language={language}
                       isCardFlipped={isFlipped}
                       hasActivated={hasActivatedGallery}
                       t={t}

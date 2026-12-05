@@ -12,11 +12,6 @@ import moment11 from '../assets/personal-moments/moment-11.webp';
 
 export type MomentMediaType = 'image' | 'video';
 
-export interface LocalizedText {
-  id: string;
-  en: string;
-}
-
 export interface PersonalMomentItem {
   id: string;
   type: MomentMediaType;
@@ -27,8 +22,8 @@ export interface PersonalMomentItem {
   /** Intrinsic pixel dimensions to assist responsive layout stability */
   width?: number;
   height?: number;
-  /** Accessible description */
-  alt: LocalizedText;
+  /** Deskripsi aksesibilitas dalam bahasa Indonesia */
+  alt: string;
 }
 
 /**
@@ -43,10 +38,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment01,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 1',
-      en: 'Mikhayl personal moment 1',
-    },
+    alt: 'Momen pribadi Mikhayl 1',
   },
   {
     id: 'moment-02',
@@ -54,10 +46,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment02,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 2',
-      en: 'Mikhayl personal moment 2',
-    },
+    alt: 'Momen pribadi Mikhayl 2',
   },
   {
     id: 'moment-03',
@@ -65,10 +54,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment03,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 3',
-      en: 'Mikhayl personal moment 3',
-    },
+    alt: 'Momen pribadi Mikhayl 3',
   },
   {
     id: 'moment-04',
@@ -76,10 +62,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment04,
     width: 1200,
     height: 675,
-    alt: {
-      id: 'Momen pribadi Mikhayl 4',
-      en: 'Mikhayl personal moment 4',
-    },
+    alt: 'Momen pribadi Mikhayl 4',
   },
   {
     id: 'moment-05',
@@ -87,10 +70,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment05,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 5',
-      en: 'Mikhayl personal moment 5',
-    },
+    alt: 'Momen pribadi Mikhayl 5',
   },
   {
     id: 'moment-06',
@@ -98,10 +78,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment06,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 6',
-      en: 'Mikhayl personal moment 6',
-    },
+    alt: 'Momen pribadi Mikhayl 6',
   },
   {
     id: 'moment-07',
@@ -109,10 +86,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment07,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 7',
-      en: 'Mikhayl personal moment 7',
-    },
+    alt: 'Momen pribadi Mikhayl 7',
   },
   {
     id: 'moment-08',
@@ -120,10 +94,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment08,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 8',
-      en: 'Mikhayl personal moment 8',
-    },
+    alt: 'Momen pribadi Mikhayl 8',
   },
   {
     id: 'moment-09',
@@ -131,10 +102,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment09,
     width: 1200,
     height: 675,
-    alt: {
-      id: 'Momen pribadi Mikhayl 9',
-      en: 'Mikhayl personal moment 9',
-    },
+    alt: 'Momen pribadi Mikhayl 9',
   },
   {
     id: 'moment-10',
@@ -142,10 +110,7 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment10,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 10',
-      en: 'Mikhayl personal moment 10',
-    },
+    alt: 'Momen pribadi Mikhayl 10',
   },
   {
     id: 'moment-11',
@@ -153,9 +118,6 @@ export const PERSONAL_MOMENTS: PersonalMomentItem[] = [
     src: moment11,
     width: 675,
     height: 1200,
-    alt: {
-      id: 'Momen pribadi Mikhayl 11',
-      en: 'Mikhayl personal moment 11',
-    },
+    alt: 'Momen pribadi Mikhayl 11',
   },
 ];

@@ -1,12 +1,7 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { PROFILE_CONFIG } from './config/profile';
-import {
-  TRANSLATIONS,
-  getStoredLanguage,
-  saveStoredLanguage,
-  type Language,
-} from './config/i18n';
+import { UI_COPY } from './config/i18n';
 import { GeometricBackdrop } from './components/GeometricBackdrop';
 import { ProfileHeader } from './components/ProfileHeader';
 import { ProfileIdentityCard } from './components/ProfileIdentityCard';
@@ -26,18 +21,8 @@ const QrProfileModal = lazy(() => import('./components/QrProfileModal'));
 export default function App() {
   const { mode, isFinePointer, isMobileMode, isLiteMode, prefersReduced } =
     usePerformanceMode();
-  const [language, setLanguage] = useState<Language>(getStoredLanguage);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrMounted, setQrMounted] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    saveStoredLanguage(language);
-  }, [language]);
-
-  const handleLanguageChange = useCallback((nextLang: Language) => {
-    setLanguage(nextLang);
-  }, []);
 
   const handleOpenQr = useCallback(() => {
     setQrMounted(true);
@@ -48,7 +33,7 @@ export default function App() {
     setQrOpen(false);
   }, []);
 
-  const t = TRANSLATIONS[language];
+  const t = UI_COPY;
   const isDesktopInteractive = mode === 'desktop' && isFinePointer && !prefersReduced;
   const disableFooterMotion = prefersReduced || isLiteMode || isMobileMode;
 
@@ -75,10 +60,7 @@ export default function App() {
               brandName={PROFILE_CONFIG.brandName}
               cardUrl={PROFILE_CONFIG.cardUrl}
               displayName={PROFILE_CONFIG.displayName}
-              language={language}
-              onLanguageChange={handleLanguageChange}
               t={t.header}
-              langSwitcherLabel={t.langSwitcherLabel}
             />
 
             <main className="my-auto py-2 sm:py-4">
@@ -86,7 +68,6 @@ export default function App() {
                 <div className="lg:col-span-5">
                   <ProfileIdentityCard
                     profile={PROFILE_CONFIG}
-                    language={language}
                     t={t.identity}
                     onOpenQr={handleOpenQr}
                   />

@@ -3,26 +3,20 @@ import { m, AnimatePresence } from 'motion/react';
 import { Check, Share2 } from 'lucide-react';
 import { MagneticItem, ScrambleText } from './MotionPrimitives';
 import { usePerformanceMode } from '../utils/performance';
-import type { Language, Translations } from '../config/i18n';
+import type { Translations } from '../config/i18n';
 
 interface ProfileHeaderProps {
   brandName: string;
   cardUrl: string;
   displayName: string;
-  language: Language;
-  onLanguageChange: (lang: Language) => void;
   t: Translations['header'];
-  langSwitcherLabel: string;
 }
 
 export const ProfileHeader = memo(function ProfileHeader({
   brandName,
   cardUrl,
   displayName,
-  language,
-  onLanguageChange,
   t,
-  langSwitcherLabel,
 }: ProfileHeaderProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number>(0);
@@ -62,7 +56,7 @@ export const ProfileHeader = memo(function ProfileHeader({
   }, [brandName, cardUrl, displayName, t]);
 
   const disableEntrance = prefersReduced || isLiteMode;
-  const compactShareLabel = language === 'id' ? 'Bagikan' : 'Share';
+  const compactShareLabel = 'Bagikan';
 
   return (
     <m.header
@@ -77,35 +71,7 @@ export const ProfileHeader = memo(function ProfileHeader({
         </span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        {/* Language Switcher (ID / EN) */}
-        <div
-          role="group"
-          aria-label={langSwitcherLabel}
-          className={`inline-flex min-h-[44px] items-center rounded-xl border border-[#5B95B5]/25 bg-[#191F4C]/75 p-1 ${
-            isMobileMode ? '' : 'backdrop-blur-md'
-          }`}
-        >
-          {(['id', 'en'] as const).map((code) => {
-            const active = language === code;
-            return (
-              <button
-                key={code}
-                type="button"
-                onClick={() => onLanguageChange(code)}
-                aria-pressed={active}
-                className={`min-h-[34px] min-w-[34px] cursor-pointer rounded-lg px-2 text-[11px] font-bold tracking-wider uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#42D1E5] ${
-                  active
-                    ? 'bg-[#42D1E5] text-[#0F1435] shadow-[0_2px_10px_rgba(66,209,229,0.35)]'
-                    : 'text-[#DED2D6]/75 hover:text-white'
-                }`}
-              >
-                {code.toUpperCase()}
-              </button>
-            );
-          })}
-        </div>
-
+      <div className="flex items-center shrink-0">
         <MagneticItem strength={5}>
           <m.button
             type="button"
@@ -130,9 +96,7 @@ export const ProfileHeader = memo(function ProfileHeader({
                   <span className="text-[#42D1E5] hidden min-[400px]:inline">
                     {t.linkCopied}
                   </span>
-                  <span className="text-[#42D1E5] min-[400px]:hidden">
-                    {language === 'id' ? 'Disalin' : 'Copied'}
-                  </span>
+                  <span className="text-[#42D1E5] min-[400px]:hidden">Disalin</span>
                 </m.span>
               ) : (
                 <m.span
