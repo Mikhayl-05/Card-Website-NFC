@@ -67,8 +67,8 @@ export const PROFILE_CONFIG: ProfileConfig = {
   role: 'Designer · Dev · Creator',
   location: 'Surabaya, ID',
   shortBio:
-    'Kartu identitas digital pribadi dari kartu NFC-ku untuk terhubung langsung ke portofolio, media sosial, email, dan kontak pribadiku.',
-  signatureQuote: 'Je ne porte pas le ciel, je porte ma curiosité.',
+    'Ruang digital untuk mengenal saya lebih dekat, menjelajahi karya, dan menemukan berbagai cara untuk terhubung.\n\nKalau sudah sampai sini, sekalian kenalan, yuk! Siapa tahu kita bisa jadi teman. 👋',
+  signatureQuote: 'Aku suka bakso.',
   avatarSrc: '/avatar.jpg',
   avatarWebpSrc: '/avatar.webp',
   avatarFallbackSrc: 'https://avatars.githubusercontent.com/u/228050821?v=4',

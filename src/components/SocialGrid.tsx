@@ -2,12 +2,14 @@ import React, { memo } from 'react';
 import { m } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { SocialLinkItem } from '../config/profile';
+import type { Translations } from '../config/i18n';
 import { SocialPlatformIcon } from './SocialIcons';
 import { TiltSpotlightCard } from './MotionPrimitives';
 import { usePerformanceMode } from '../utils/performance';
 
 interface SocialGridProps {
   links: SocialLinkItem[];
+  t: Translations['social'];
 }
 
 function getSpotlightTint(hex: string): string {
@@ -21,12 +23,12 @@ function getSpotlightTint(hex: string): string {
   }
 }
 
-export const SocialGrid = memo(function SocialGrid({ links }: SocialGridProps) {
+export const SocialGrid = memo(function SocialGrid({ links, t }: SocialGridProps) {
   const { isMobileMode, isLiteMode, prefersReduced } = usePerformanceMode();
   const disableReveal = prefersReduced || isLiteMode || isMobileMode;
 
   return (
-    <section aria-label="Social profiles">
+    <section aria-label={t.sectionAria}>
       <m.div
         initial={disableReveal ? false : { opacity: 0, x: -10 }}
         whileInView={{ opacity: 1, x: 0 }}
@@ -35,7 +37,7 @@ export const SocialGrid = memo(function SocialGrid({ links }: SocialGridProps) {
         className="mb-2.5 flex items-center justify-between px-1"
       >
         <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-[#5B95B5]">
-          Social Channels
+          {t.heading}
         </h2>
       </m.div>
 

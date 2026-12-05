@@ -1,15 +1,21 @@
 import React, { useState, useCallback, memo } from 'react';
 import { m, AnimatePresence } from 'motion/react';
+import { QrCode } from 'lucide-react';
 import type { ProfileConfig } from '../config/profile';
+import type { Translations } from '../config/i18n';
 import { TiltSpotlightCard, SplitCharacters, ScrollReveal } from './MotionPrimitives';
 import { usePerformanceMode } from '../utils/performance';
 
 interface ProfileIdentityCardProps {
   profile: ProfileConfig;
+  t: Translations['identity'];
+  onOpenQr: () => void;
 }
 
 export const ProfileIdentityCard = memo(function ProfileIdentityCard({
   profile,
+  t,
+  onOpenQr,
 }: ProfileIdentityCardProps) {
   const [imgStage, setImgStage] = useState<'primary' | 'fallback' | 'monogram'>('primary');
   const [pulseCount, setPulseCount] = useState(0);
@@ -19,9 +25,10 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
     setImgStage((prev) => (prev === 'primary' ? 'fallback' : 'monogram'));
   }, []);
 
-  const triggerNfcPulse = useCallback(() => {
+  const handleAvatarClick = useCallback(() => {
     setPulseCount((c) => c + 1);
-  }, []);
+    onOpenQr();
+  }, [onOpenQr]);
 
   const activeSrc =
     imgStage === 'primary' ? profile.avatarSrc : profile.avatarFallbackSrc;
@@ -33,7 +40,7 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
     <ScrollReveal direction="scale" delay={0.04} duration={0.48} className="h-full">
       <TiltSpotlightCard
         as="section"
-        ariaLabel="Profile identity"
+        ariaLabel={t.sectionAria}
         maxTilt={5}
         spotlightColor="rgba(66, 209, 229, 0.18)"
         className="glass-surface relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8"
@@ -60,7 +67,7 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
           className="relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left"
           style={depthStyle}
         >
-          {/* Interactive Avatar Frame with NFC tap ripple */}
+          {/* Interactive Avatar Frame — opens Profile QR Modal */}
           <div className="relative mb-5" data-cursor="avatar">
             <AnimatePresence>
               {pulseCount > 0 && !prefersReduced && (
@@ -78,36 +85,47 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
 
             <m.button
               type="button"
-              onClick={triggerNfcPulse}
-              aria-label="Mikhayl avatar — tap for NFC ripple"
+              onClick={handleAvatarClick}
+              aria-label={t.avatarAria}
+              title={t.qrHint}
               whileHover={disableMotion || isMobileMode ? undefined : { scale: 1.03, y: -2 }}
               whileTap={prefersReduced ? undefined : { scale: 0.95 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className="group relative block h-24 w-24 cursor-pointer overflow-hidden rounded-2xl border border-[#42D1E5]/45 bg-[#191F4C] p-1 shadow-[0_12px_28px_-8px_rgba(66,209,229,0.24)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#42D1E5] sm:h-28 sm:w-28"
+              className="group relative block h-24 w-24 cursor-pointer overflow-visible rounded-2xl border border-[#42D1E5]/45 bg-[#191F4C] p-1 shadow-[0_12px_28px_-8px_rgba(66,209,229,0.24)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#42D1E5] sm:h-28 sm:w-28"
             >
-              {imgStage === 'monogram' ? (
-                <div className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#2A4C6A] to-[#191F4C] font-display text-3xl font-extrabold text-[#DED2D6]">
-                  M
-                </div>
-              ) : (
-                <picture className="block h-full w-full">
-                  {imgStage === 'primary' && (
-                    <source srcSet={profile.avatarWebpSrc} type="image/webp" />
-                  )}
-                  <img
-                    src={activeSrc}
-                    alt={`${profile.displayName} profile avatar`}
-                    width={112}
-                    height={112}
-                    onError={handleImageError}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full rounded-xl object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                  />
-                </picture>
-              )}
+              <span className="block h-full w-full overflow-hidden rounded-xl">
+                {imgStage === 'monogram' ? (
+                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#2A4C6A] to-[#191F4C] font-display text-3xl font-extrabold text-[#DED2D6]">
+                    M
+                  </div>
+                ) : (
+                  <picture className="block h-full w-full">
+                    {imgStage === 'primary' && (
+                      <source srcSet={profile.avatarWebpSrc} type="image/webp" />
+                    )}
+                    <img
+                      src={activeSrc}
+                      alt={`${profile.displayName} profile avatar`}
+                      width={112}
+                      height={112}
+                      onError={handleImageError}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full rounded-xl object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                    />
+                  </picture>
+                )}
+              </span>
+
+              {/* Subtle QR affordance badge */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-lg border border-[#42D1E5]/60 bg-[#0F1435]/95 text-[#42D1E5] shadow-[0_4px_12px_rgba(15,20,53,0.7)] transition-transform duration-200 group-hover:scale-110"
+              >
+                <QrCode className="h-3.5 w-3.5" />
+              </span>
             </m.button>
           </div>
 
@@ -146,7 +164,7 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
             <span>{profile.location}</span>
           </m.div>
 
-          {/* Indonesian NFC Bio */}
+          {/* Universal Bio (localized ID/EN) */}
           <m.p
             initial={disableMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -155,13 +173,13 @@ export const ProfileIdentityCard = memo(function ProfileIdentityCard({
               delay: isMobileMode ? 0.12 : 0.24,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mt-5 max-w-md text-[15px] leading-relaxed text-[#DED2D6]/90"
+            className="mt-5 max-w-md whitespace-pre-line text-[15px] leading-relaxed text-[#DED2D6]/90"
           >
-            {profile.shortBio}
+            {t.shortBio}
           </m.p>
         </div>
 
-        {/* Animated hairline divider + quote */}
+        {/* Animated hairline divider + quote (always kept in Indonesian) */}
         <div
           className="relative z-10 mt-6 pt-4 text-center lg:text-left"
           style={footerDepthStyle}

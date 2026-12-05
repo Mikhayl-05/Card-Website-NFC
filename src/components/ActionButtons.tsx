@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { Check, Download, ArrowUpRight, Mail } from 'lucide-react';
 import type { ProfileConfig } from '../config/profile';
+import type { Translations } from '../config/i18n';
 import { downloadVCard } from '../utils/vcard';
 import { WhatsAppIcon } from './SocialIcons';
 import { MagneticItem, TiltSpotlightCard } from './MotionPrimitives';
@@ -9,9 +10,13 @@ import { usePerformanceMode } from '../utils/performance';
 
 interface ActionButtonsProps {
   profile: ProfileConfig;
+  t: Translations['actions'];
 }
 
-export const ActionButtons = memo(function ActionButtons({ profile }: ActionButtonsProps) {
+export const ActionButtons = memo(function ActionButtons({
+  profile,
+  t,
+}: ActionButtonsProps) {
   const [saved, setSaved] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
   const timerRef = useRef<number>(0);
@@ -33,7 +38,7 @@ export const ActionButtons = memo(function ActionButtons({ profile }: ActionButt
 
   return (
     <m.section
-      aria-label="Direct contact actions"
+      aria-label={t.sectionAria}
       initial={disableReveal ? false : { opacity: 0, y: isMobileMode ? 12 : 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
@@ -56,7 +61,7 @@ export const ActionButtons = memo(function ActionButtons({ profile }: ActionButt
             href={profile.whatsapp.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Message ${profile.displayName} on WhatsApp`}
+            aria-label={t.whatsappAria(profile.displayName)}
             className="group flex min-h-[54px] items-center justify-between gap-3 rounded-2xl px-4 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
           >
             <span className="flex items-center gap-3 min-w-0">
@@ -68,7 +73,7 @@ export const ActionButtons = memo(function ActionButtons({ profile }: ActionButt
                   {profile.whatsapp.label}
                 </span>
                 <span className="block text-xs text-[#DED2D6]/65 truncate">
-                  {profile.whatsapp.sublabel}
+                  {t.whatsappSublabel}
                 </span>
               </span>
             </span>
@@ -89,7 +94,7 @@ export const ActionButtons = memo(function ActionButtons({ profile }: ActionButt
         >
           <a
             href={profile.email.url}
-            aria-label={`Send email to ${profile.email.address}`}
+            aria-label={t.emailAria(profile.email.address)}
             className="group flex min-h-[54px] items-center justify-between gap-3 rounded-2xl px-4 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
           >
             <span className="flex items-center gap-3 min-w-0">
@@ -169,16 +174,16 @@ export const ActionButtons = memo(function ActionButtons({ profile }: ActionButt
 
             <span className="min-w-0 text-left">
               <span className="block text-sm font-bold whitespace-nowrap">
-                {saved ? 'Contact Saved' : 'Save Contact'}
+                {saved ? t.contactSaved : t.saveContact}
               </span>
               <span className="block text-xs font-medium text-[#0F1435]/75 truncate">
-                {saved ? `${profile.vcard.fileName} downloaded` : 'Download vCard (.vcf)'}
+                {saved ? t.vcardDownloaded(profile.vcard.fileName) : t.downloadVcard}
               </span>
             </span>
           </span>
 
           <span className="relative z-10 text-xs font-semibold tracking-wide text-[#0F1435]/80 whitespace-nowrap shrink-0">
-            {saved ? 'Done' : '.VCF'}
+            {saved ? t.done : '.VCF'}
           </span>
         </m.button>
       </MagneticItem>

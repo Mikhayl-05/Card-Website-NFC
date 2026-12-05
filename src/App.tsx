@@ -1,6 +1,12 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { PROFILE_CONFIG } from './config/profile';
+import {
+  TRANSLATIONS,
+  getStoredLanguage,
+  saveStoredLanguage,
+  type Language,
+} from './config/i18n';
 import { GeometricBackdrop } from './components/GeometricBackdrop';
 import { ProfileHeader } from './components/ProfileHeader';
 import { ProfileIdentityCard } from './components/ProfileIdentityCard';
@@ -15,10 +21,34 @@ const DesktopScrollProgress = lazy(() =>
     default: mod.DesktopScrollProgress,
   }))
 );
+const QrProfileModal = lazy(() => import('./components/QrProfileModal'));
 
 export default function App() {
   const { mode, isFinePointer, isMobileMode, isLiteMode, prefersReduced } =
     usePerformanceMode();
+  const [language, setLanguage] = useState<Language>(getStoredLanguage);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrMounted, setQrMounted] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    saveStoredLanguage(language);
+  }, [language]);
+
+  const handleLanguageChange = useCallback((nextLang: Language) => {
+    setLanguage(nextLang);
+  }, []);
+
+  const handleOpenQr = useCallback(() => {
+    setQrMounted(true);
+    setQrOpen(true);
+  }, []);
+
+  const handleCloseQr = useCallback(() => {
+    setQrOpen(false);
+  }, []);
+
+  const t = TRANSLATIONS[language];
   const isDesktopInteractive = mode === 'desktop' && isFinePointer && !prefersReduced;
   const disableFooterMotion = prefersReduced || isLiteMode || isMobileMode;
 
@@ -45,18 +75,29 @@ export default function App() {
               brandName={PROFILE_CONFIG.brandName}
               cardUrl={PROFILE_CONFIG.cardUrl}
               displayName={PROFILE_CONFIG.displayName}
+              language={language}
+              onLanguageChange={handleLanguageChange}
+              t={t.header}
+              langSwitcherLabel={t.langSwitcherLabel}
             />
 
             <main className="my-auto py-2 sm:py-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-5">
                 <div className="lg:col-span-5">
-                  <ProfileIdentityCard profile={PROFILE_CONFIG} />
+                  <ProfileIdentityCard
+                    profile={PROFILE_CONFIG}
+                    t={t.identity}
+                    onOpenQr={handleOpenQr}
+                  />
                 </div>
 
                 <div className="flex flex-col justify-between gap-4 lg:col-span-7 lg:gap-5">
-                  <FeaturedPortfolioCard featured={PROFILE_CONFIG.featuredLink} />
-                  <SocialGrid links={PROFILE_CONFIG.socialLinks} />
-                  <ActionButtons profile={PROFILE_CONFIG} />
+                  <FeaturedPortfolioCard
+                    featured={PROFILE_CONFIG.featuredLink}
+                    t={t.featured}
+                  />
+                  <SocialGrid links={PROFILE_CONFIG.socialLinks} t={t.social} />
+                  <ActionButtons profile={PROFILE_CONFIG} t={t.actions} />
                 </div>
               </div>
             </main>
@@ -70,7 +111,7 @@ export default function App() {
             >
               <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
                 <p className="text-aqua-shimmer text-[11px] font-semibold tracking-[0.16em]">
-                  {PROFILE_CONFIG.tagline}
+                  {t.footer.tagline}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-[#DED2D6]/60">
                   <span>
@@ -82,6 +123,17 @@ export default function App() {
               </div>
             </m.footer>
           </div>
+
+          {qrMounted && (
+            <Suspense fallback={null}>
+              <QrProfileModal
+                open={qrOpen}
+                onClose={handleCloseQr}
+                profile={PROFILE_CONFIG}
+                t={t}
+              />
+            </Suspense>
+          )}
         </div>
       </MotionConfig>
     </LazyMotion>

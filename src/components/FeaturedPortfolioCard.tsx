@@ -1,16 +1,19 @@
 import React, { memo } from 'react';
 import { ArrowUpRight, Globe } from 'lucide-react';
 import type { FeaturedLinkItem } from '../config/profile';
+import type { Translations } from '../config/i18n';
 import prismPreviewDesktop from '../assets/images/navy_aqua_backdrop.webp';
 import prismPreviewMobile from '../assets/images/navy_aqua_backdrop_mobile.webp';
 import { TiltSpotlightCard, ScrollReveal } from './MotionPrimitives';
 
 interface FeaturedPortfolioCardProps {
   featured: FeaturedLinkItem;
+  t: Translations['featured'];
 }
 
 export const FeaturedPortfolioCard = memo(function FeaturedPortfolioCard({
   featured,
+  t,
 }: FeaturedPortfolioCardProps) {
   return (
     <ScrollReveal direction="up" delay={0.08} duration={0.48}>
@@ -24,7 +27,7 @@ export const FeaturedPortfolioCard = memo(function FeaturedPortfolioCard({
             href={featured.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${featured.title} — ${featured.domainLabel} (opens in new tab)`}
+            aria-label={`${t.title} — ${featured.domainLabel} (${t.opensInNewTab})`}
             className="group relative block overflow-hidden rounded-3xl p-5 sm:p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#42D1E5]"
           >
             {/* Architectural glass preview tint */}
@@ -54,22 +57,22 @@ export const FeaturedPortfolioCard = memo(function FeaturedPortfolioCard({
                     className="h-3.5 w-3.5 shrink-0 text-[#42D1E5] transition-transform duration-300 group-hover:rotate-12"
                     aria-hidden="true"
                   />
-                  <span>Featured Destination</span>
+                  <span>{t.badge}</span>
                   <span aria-hidden="true">·</span>
                   <span className="truncate text-[#DED2D6]/75">{featured.domainLabel}</span>
                 </div>
 
                 <h2 className="mt-2.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance transition-transform duration-200 group-hover:translate-x-0.5">
-                  {featured.title}
+                  {t.title}
                 </h2>
 
                 <p className="mt-1.5 text-sm leading-relaxed text-[#DED2D6]/85">
-                  {featured.subtitle}
+                  {t.subtitle}
                 </p>
 
                 <div className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#42D1E5]">
                   <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-                    {featured.ctaLabel}
+                    {t.cta}
                   </span>
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1"
