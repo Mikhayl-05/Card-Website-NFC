@@ -3,43 +3,75 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Mikhayl Card — Digital Identity</title>
+    <title>Mikhayl Card — Digital Identity &amp; NFC Hub</title>
     <meta
       name="description"
-      content="Mikhayl — Designer, Dev &amp; Creator. One identity, multiple connections. Access portfolio, social profiles, WhatsApp, and save contact."
+      content="Mikhayl — Designer, Dev &amp; Creator. One identity, multiple connections. Explore portfolio, social channels, WhatsApp, email, and save contact."
+    />
+    <meta
+      name="keywords"
+      content="Mikhayl, Mikhayl Card, Mikhayl-05, Digital Identity, NFC Card, Designer, Developer, Creator, Portfolio, Surabaya"
     />
     <meta name="author" content="Mikhayl" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="googlebot" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#191F4C" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
 
-    <!-- Favicon & App Icons -->
+    <!-- Apple / Mobile Web App Metadata -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mikhayl Card" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Favicon, Icons & Canonical -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/avatar.jpg" />
+    <link rel="apple-touch-icon" sizes="256x256" href="/avatar.jpg" />
     <link rel="canonical" href="https://card.mikhayl.my.id/" />
+    <link rel="image_src" href="https://card.mikhayl.my.id/og-image.jpg" />
     <link rel="preload" as="image" type="image/webp" href="/avatar.webp" fetchpriority="high" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph (Facebook, WhatsApp, Telegram, Discord, Slack, LinkedIn, iMessage) -->
     <meta property="og:type" content="profile" />
+    <meta property="profile:first_name" content="Mikhayl" />
+    <meta property="profile:username" content="Mikhayl-05" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
     <meta property="og:site_name" content="Mikhayl Card" />
     <meta property="og:url" content="https://card.mikhayl.my.id/" />
-    <meta property="og:title" content="Mikhayl Card — Digital Identity" />
+    <meta property="og:title" content="Mikhayl Card — Digital Identity &amp; NFC Hub" />
     <meta
       property="og:description"
-      content="Mikhayl — Designer, Dev &amp; Creator. One identity, multiple connections. Explore portfolio, social channels, or save contact."
+      content="Mikhayl — Designer, Dev &amp; Creator. One identity, multiple connections. Explore portfolio, social channels, WhatsApp, email, or save contact."
     />
     <meta property="og:image" content="https://card.mikhayl.my.id/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://card.mikhayl.my.id/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1376" />
-    <meta property="og:image:height" content="768" />
-    <meta property="og:image:alt" content="Mikhayl Card — Navy Aqua Digital Identity" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="970" />
+    <meta
+      property="og:image:alt"
+      content="Mikhayl Card — Navy Aqua Digital Identity &amp; NFC Hub preview"
+    />
 
-    <!-- Twitter / X -->
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Mikhayl Card — Digital Identity" />
+    <meta name="twitter:url" content="https://card.mikhayl.my.id/" />
+    <meta name="twitter:domain" content="card.mikhayl.my.id" />
+    <meta name="twitter:title" content="Mikhayl Card — Digital Identity &amp; NFC Hub" />
     <meta
       name="twitter:description"
-      content="Mikhayl — Designer, Dev &amp; Creator. One identity, multiple connections."
+      content="Mikhayl — Designer, Dev &amp; Creator. One identity, multiple connections. Explore portfolio, social channels, or save contact."
     />
     <meta name="twitter:image" content="https://card.mikhayl.my.id/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Mikhayl Card — Navy Aqua Digital Identity &amp; NFC Hub preview"
+    />
+    <meta name="twitter:creator" content="@mhmyl_" />
 
     <!-- Fonts: Syne (Display) + Plus Jakarta Sans (Body) — non-blocking load -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,28 +89,68 @@
       />
     </noscript>
 
-    <!-- Structured Data -->
+    <!-- Structured Data (Schema.org JSON-LD) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "url": "https://card.mikhayl.my.id/",
-        "name": "Mikhayl Card — Digital Identity",
-        "description": "Personal digital identity hub for Mikhayl — Designer, Dev & Creator.",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Mikhayl",
-          "alternateName": "Mikhayl-05",
-          "jobTitle": "Designer, Developer & Creator",
-          "url": "https://mikhayl.my.id",
-          "image": "https://card.mikhayl.my.id/avatar.jpg",
-          "sameAs": [
-            "https://mikhayl.my.id",
-            "https://github.com/Mikhayl-05",
-            "https://instagram.com/mhmyl_",
-            "https://tiktok.com/@mhmyl_"
-          ]
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://card.mikhayl.my.id/#website",
+            "url": "https://card.mikhayl.my.id/",
+            "name": "Mikhayl Card",
+            "description": "Personal digital identity and NFC hub for Mikhayl — Designer, Dev & Creator.",
+            "inLanguage": ["en", "id"],
+            "publisher": {
+              "@id": "https://card.mikhayl.my.id/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://card.mikhayl.my.id/#profilepage",
+            "url": "https://card.mikhayl.my.id/",
+            "name": "Mikhayl Card — Digital Identity & NFC Hub",
+            "description": "Mikhayl — Designer, Dev & Creator. One identity, multiple connections. Explore portfolio, social channels, WhatsApp, email, and save contact.",
+            "isPartOf": {
+              "@id": "https://card.mikhayl.my.id/#website"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://card.mikhayl.my.id/og-image.jpg",
+              "width": 1920,
+              "height": 970
+            },
+            "thumbnailUrl": "https://card.mikhayl.my.id/og-image.jpg",
+            "inLanguage": ["en", "id"],
+            "mainEntity": {
+              "@id": "https://card.mikhayl.my.id/#person"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://card.mikhayl.my.id/#person",
+            "name": "Mikhayl",
+            "alternateName": "Mikhayl-05",
+            "jobTitle": "Designer, Developer & Creator",
+            "description": "Kartu identitas digital pribadi dari kartu NFC-ku untuk terhubung langsung ke portofolio, media sosial, email, dan kontak pribadiku.",
+            "url": "https://mikhayl.my.id",
+            "mainEntityOfPage": "https://card.mikhayl.my.id/",
+            "image": "https://card.mikhayl.my.id/avatar.jpg",
+            "email": "mailto:mhylauma@gmail.com",
+            "homeLocation": {
+              "@type": "Place",
+              "name": "Surabaya, Indonesia"
+            },
+            "sameAs": [
+              "https://card.mikhayl.my.id/",
+              "https://mikhayl.my.id",
+              "https://github.com/Mikhayl-05",
+              "https://instagram.com/mhmyl_",
+              "https://tiktok.com/@mhmyl_",
+              "https://wa.me/6285398285037"
+            ]
+          }
+        ]
       }
     </script>
   </head>
